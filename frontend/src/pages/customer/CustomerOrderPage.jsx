@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import CustomerLayout from '../../components/layout/CustomerLayout.jsx'
 import { getTraCuu } from '../../api/publicApi.js'
 import { layPhienHienTai, thamGiaPhien, goiDichVu } from '../../api/customerOrderApi.js'
+import { Lock, Unlock, GlassWater, AlertCircle, CheckCircle2, X } from 'lucide-react'
 
 function fmtMoney(value) {
   return `${Math.round(Number(value || 0)).toLocaleString('vi-VN')} đ`
@@ -182,15 +183,15 @@ export default function CustomerOrderPage() {
     <CustomerLayout requireCustomer>
       {alert && (
         <div className={`alert alert-${alert.type}`}>
-          <span>{alert.type === 'success' ? '✅' : '❌'}</span>
+          {alert.type === 'success' ? <CheckCircle2 size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} /> : <AlertCircle size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />}
           <div>{alert.text}</div>
         </div>
       )}
 
       {sessionAlert && (
         <div className={`alert alert-${sessionAlert.type}`}>
-          <span>❌</span>
-          <div>{sessionAlert.text}</div>
+                      <AlertCircle size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
+            <div>{sessionAlert.text}</div>
         </div>
       )}
 
@@ -203,7 +204,9 @@ export default function CustomerOrderPage() {
       ) : !activeSession ? (
         <div className="card" style={{ maxWidth: 560, margin: '24px auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 18 }}>
-            <div style={{ fontSize: 42, marginBottom: 6 }}>🔒</div>
+            <div style={{ marginBottom: 6, color: 'var(--text-dim)' }}>
+              <Lock size={40} strokeWidth={1.5} />
+            </div>
             <h2 className="card-title" style={{ fontSize: 22, marginBottom: 8 }}>
               Xác thực phòng đang hát để gọi dịch vụ
             </h2>
@@ -215,7 +218,7 @@ export default function CustomerOrderPage() {
 
           {gateError && (
             <div className="alert alert-danger">
-              <span>⚠️</span>
+              <AlertCircle size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
               <div>{gateError}</div>
             </div>
           )}
@@ -237,13 +240,13 @@ export default function CustomerOrderPage() {
               style={{ width: '100%', marginBottom: 10 }}
               disabled={joining}
             >
-              {joining ? 'Đang kiểm tra...' : '🔓 Mở khóa phòng'}
+              {joining ? 'Đang kiểm tra...' : 'Mở khóa phòng'}
             </button>
           </form>
 
           <div style={{ textAlign: 'center', marginTop: 12 }}>
             <span className="text-muted" style={{ fontSize: 14 }}>Chưa có phòng hát? </span>
-            <Link to="/khach-dat-phong">📅 Đặt phòng ngay</Link>
+            <Link to="/khach-dat-phong">Đặt phòng ngay</Link>
           </div>
         </div>
       ) : (
@@ -252,16 +255,31 @@ export default function CustomerOrderPage() {
             <div className="card-header">
               <div>
                 <div className="card-title">
-                  🍹 Gọi dịch vụ — Phòng {activeSession.maPhong} ({activeSession.tenPhong})
+                  Gọi dịch vụ — Phòng {activeSession.maPhong} ({activeSession.tenPhong})
                 </div>
-                <div className="card-subtitle">
-                  Mã phiên: <strong>{activeSession.maPhienCode}</strong> • Giờ vào {fmtGio(activeSession.gioVao)}
-                  {activeSession.gioRaDuKien ? ` → ${fmtGio(activeSession.gioRaDuKien)}` : ''}
+                <div className="card-subtitle" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '4px 10px',
+                      borderRadius: 8,
+                      background: 'var(--accent-soft)',
+                      border: '1px solid var(--primary)',
+                      color: 'var(--accent-text)',
+                      fontWeight: 700,
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    Mã phiên: {activeSession.maPhienCode}
+                  </span>
+                  <span>Giờ vào {fmtGio(activeSession.gioVao)}{activeSession.gioRaDuKien ? ` → ${fmtGio(activeSession.gioRaDuKien)}` : ''}</span>
                 </div>
               </div>
               <div className="btn-group">
                 <span className={`badge ${activeSession.laChuPhong ? 'badge-success' : 'badge-info'}`}>
-                  {activeSession.laChuPhong ? '⭐ Chủ phòng đang hát' : '🔓 Đã xác thực mã phiên'}
+                  {activeSession.laChuPhong ? 'Chủ phòng đang hát' : 'Đã xác thực mã phiên'}
                 </span>
                 {!activeSession.laChuPhong && (
                   <button type="button" className="btn btn-outline btn-sm" onClick={resetSession}>
@@ -392,7 +410,7 @@ export default function CustomerOrderPage() {
             </div>
 
             <div className="room-detail-panel">
-              <div className="card-title" style={{ marginBottom: 12 }}>🛒 Giỏ dịch vụ</div>
+              <div className="card-title" style={{ marginBottom: 12 }}>Giỏ dịch vụ</div>
 
               {cartLines.length === 0 ? (
                 <div className="text-muted" style={{ fontSize: 14, marginBottom: 12 }}>
@@ -474,7 +492,7 @@ export default function CustomerOrderPage() {
                 disabled={submitting || cartLines.length === 0}
                 onClick={handleSendOrder}
               >
-                {submitting ? 'Đang gửi...' : '🍹 Gửi yêu cầu phục vụ'}
+                {submitting ? 'Đang gửi...' : 'Gửi yêu cầu phục vụ'}
               </button>
               <div className="text-muted" style={{ fontSize: 12.5, marginTop: 8 }}>
                 Đơn gửi ở trạng thái Chờ xác nhận. Nhân viên sẽ xác nhận và phục vụ tại phòng.

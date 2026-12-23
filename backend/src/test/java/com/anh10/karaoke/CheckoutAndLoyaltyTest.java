@@ -35,6 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -188,6 +189,7 @@ class CheckoutAndLoyaltyTest {
         // Khôi phục phiên & trạng thái phòng mẫu
         phienPhongRepository.findByMaPhienCodeIgnoreCase("P05-8421").ifPresent(p -> {
             p.setDangMo(true);
+            p.setNgayVao(LocalDate.now());
             p.setGioVao(LocalTime.of(18, 30));
             p.setGioRaDuKien(LocalTime.of(21, 0));
             p.setTienCoc(new BigDecimal("150000"));
@@ -195,11 +197,14 @@ class CheckoutAndLoyaltyTest {
         });
         phienPhongRepository.findByMaPhienCodeIgnoreCase("VIP02-3915").ifPresent(p -> {
             p.setDangMo(true);
+            p.setNgayVao(LocalDate.now());
             p.setGioRaDuKien(LocalTime.of(21, 30));
             phienPhongRepository.save(p);
         });
         phienPhongRepository.findByMaPhienCodeIgnoreCase("VIP03-6204").ifPresent(p -> {
             p.setDangMo(true);
+            p.setNgayVao(LocalDate.now());
+            p.setGioRaDuKien(LocalTime.of(21, 45));
             phienPhongRepository.save(p);
         });
         phongHatRepository.findById("P05").ifPresent(p -> {
@@ -311,14 +316,20 @@ class CheckoutAndLoyaltyTest {
         assertEquals(215, kh.getDiemTichLuy());
         assertEquals("VANG", kh.getHangThanhVien().getMaHang());
 
-        // Mã phiên P05-8421 bị vô hiệu hóa và phòng về Trống
+        // Mã phiên P05-8421 bị vô hiệu hóa và phòng chuyển sang Đang dọn
         assertTrue(phienPhongRepository
                 .findByMaPhienCodeIgnoreCaseAndDangMoTrue("P05-8421").isEmpty());
-        assertEquals("Trống", phongHatRepository.findById("P05").orElseThrow().getTrangThai());
+        assertEquals("Đang dọn", phongHatRepository.findById("P05").orElseThrow().getTrangThai());
 
         // Phiếu gọi món Đã giao chuyển sang Đã thanh toán
         assertEquals("Đã thanh toán",
                 phieuGoiDichVuRepository.findById("DV-0004").orElseThrow().getTrangThai());
+
+        // Phiếu chưa giao (Chờ xác nhận) tự động chuyển Đã hủy kèm ghi chú hệ thống
+        PhieuGoiDichVu phieuCho = phieuGoiDichVuRepository.findById("DV-0008").orElseThrow();
+        assertEquals("Đã hủy", phieuCho.getTrangThai());
+        assertTrue(phieuCho.getGhiChu() != null
+                && phieuCho.getGhiChu().contains("Tự động hủy do phòng đã thanh toán kết thúc phiên"));
 
         // Lưu đủ HOADON / CHITIETHOADON / THANHTOAN
         HoaDon hd = hoaDonRepository.findById("HD-0019").orElseThrow();
@@ -346,6 +357,42 @@ class CheckoutAndLoyaltyTest {
         byte[] pdf = pdfRes.getResponse().getContentAsByteArray();
         assertTrue(pdf.length > 500, "File PDF hóa đơn phải có nội dung");
         assertEquals("%PDF", new String(pdf, 0, 4));
+    }
+
+    @Test
+    void chotThanhToanDungMoc60PhutDuocPhep() throws Exception {
+        String token = login("nhanvien", "INTERNAL");
+
+        // Phiên mẫu P05: 18:30 - 21:00 → giờ ra tối đa 22:00
+        mockMvc.perform(post("/api/nhan-vien/thanh-toan/hoan-tat")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(checkoutBody("P05", "18:30", "22:00", "Tiền mặt")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gioRa").value("22:00"))
+                .andExpect(jsonPath("$.tongThanhToan").value(435000));
+    }
+
+    @Test
+    void chotThanhToanVuot60PhutHoacSuaGioVaoBiChan400() throws Exception {
+        String token = login("nhanvien", "INTERNAL");
+
+        mockMvc.perform(post("/api/nhan-vien/thanh-toan/hoan-tat")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(checkoutBody("P05", "18:30", "22:01", "Tiền mặt")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("vượt quá mức tối đa")));
+
+        mockMvc.perform(post("/api/nhan-vien/thanh-toan/hoan-tat")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(checkoutBody("P05", "18:00", "21:00", "Tiền mặt")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("không được chỉnh sửa")));
+
+        assertFalse(hoaDonRepository.existsById("HD-0019"));
+        assertTrue(phienPhongRepository.findByMaPhienCodeIgnoreCaseAndDangMoTrue("P05-8421").isPresent());
     }
 
     @Test

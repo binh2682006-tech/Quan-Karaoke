@@ -6,41 +6,25 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
 public interface PhieuDatPhongRepository extends JpaRepository<PhieuDatPhong, String> {
 
     /**
-     * RB07: đếm số phiếu đặt của phòng trong ngày có khung giờ giao cắt [gioBatDau, gioKetThuc).
-     * Phiếu Đã hủy / Đã trả phòng không tính.
+     * RB07: lấy các phiếu chưa hủy của phòng trong khoảng ngày [tuNgay, denNgay]
+     * để kiểm tra trùng lịch (gồm cả khung giờ qua nửa đêm nên lấy thêm ngày trước/sau).
      */
-    @Query("""
-            select count(b) from PhieuDatPhong b
-            where b.phongHat.maPhong = :maPhong
-              and b.ngayHat = :ngayHat
-              and b.trangThai not in ('Đã hủy', 'Đã trả phòng')
-              and not (b.gioKetThuc <= :gioBatDau or :gioKetThuc <= b.gioBatDau)
-            """)
-    long demXungDot(@Param("maPhong") String maPhong,
-                    @Param("ngayHat") LocalDate ngayHat,
-                    @Param("gioBatDau") LocalTime gioBatDau,
-                    @Param("gioKetThuc") LocalTime gioKetThuc);
-
-    /** Danh sách phiếu trùng giờ của phòng trong ngày (RB07), sắp theo giờ bắt đầu. */
     @Query("""
             select b from PhieuDatPhong b
             where b.phongHat.maPhong = :maPhong
-              and b.ngayHat = :ngayHat
+              and b.ngayHat between :tuNgay and :denNgay
               and b.trangThai not in ('Đã hủy', 'Đã trả phòng')
-              and not (b.gioKetThuc <= :gioBatDau or :gioKetThuc <= b.gioBatDau)
-            order by b.gioBatDau asc
+            order by b.ngayHat asc, b.gioBatDau asc
             """)
-    List<PhieuDatPhong> timXungDot(@Param("maPhong") String maPhong,
-                                   @Param("ngayHat") LocalDate ngayHat,
-                                   @Param("gioBatDau") LocalTime gioBatDau,
-                                   @Param("gioKetThuc") LocalTime gioKetThuc);
+    List<PhieuDatPhong> timPhieuTrongKhoangNgay(@Param("maPhong") String maPhong,
+                                                @Param("tuNgay") LocalDate tuNgay,
+                                                @Param("denNgay") LocalDate denNgay);
 
     List<PhieuDatPhong> findByKhachHang_MaKHOrderByNgayHatDescGioBatDauDesc(String maKH);
 

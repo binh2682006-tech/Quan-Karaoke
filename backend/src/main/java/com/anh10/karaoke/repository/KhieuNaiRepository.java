@@ -16,6 +16,8 @@ public interface KhieuNaiRepository extends JpaRepository<KhieuNai, String> {
 
     List<KhieuNai> findByTrangThaiOrderByThoiGianGuiDesc(String trangThai);
 
+    long countByTrangThai(String trangThai);
+
     List<KhieuNai> findAllByOrderByThoiGianGuiDesc();
 
     List<KhieuNai> findByPhienPhong_MaPhienPhongOrderByThoiGianGuiDesc(Integer maPhienPhong);

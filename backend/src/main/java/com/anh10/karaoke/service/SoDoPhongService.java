@@ -51,17 +51,20 @@ public class SoDoPhongService {
     private final PhienPhongRepository phienPhongRepository;
     private final NhanVienRepository nhanVienRepository;
     private final NhatKyService nhatKyService;
+    private final ThongBaoService thongBaoService;
 
     public SoDoPhongService(PhongHatRepository phongHatRepository,
                             PhieuDatPhongRepository phieuDatPhongRepository,
                             PhienPhongRepository phienPhongRepository,
                             NhanVienRepository nhanVienRepository,
-                            NhatKyService nhatKyService) {
+                            NhatKyService nhatKyService,
+                            ThongBaoService thongBaoService) {
         this.phongHatRepository = phongHatRepository;
         this.phieuDatPhongRepository = phieuDatPhongRepository;
         this.phienPhongRepository = phienPhongRepository;
         this.nhanVienRepository = nhanVienRepository;
         this.nhatKyService = nhatKyService;
+        this.thongBaoService = thongBaoService;
     }
 
     @Transactional(readOnly = true)
@@ -131,6 +134,7 @@ public class SoDoPhongService {
         String hangSnapshot;
         LocalTime gioVao;
         LocalTime gioRaDuKien;
+        LocalDate ngayVao;
         java.math.BigDecimal tienCoc;
 
         if (req.getMaPhieuDat() != null && !req.getMaPhieuDat().isBlank()) {
@@ -149,7 +153,46 @@ public class SoDoPhongService {
             tenKhach = khachHang != null ? khachHang.getHoTen() : req.getTenKhach();
             hangSnapshot = khachHang != null && khachHang.getHangThanhVien() != null
                     ? khachHang.getHangThanhVien().getTenHang() : null;
-            gioVao = req.getGioVao() != null ? req.getGioVao() : phieuDat.getGioBatDau();
+            LocalDateTime bayGio = LocalDateTime.now().withSecond(0).withNano(0);
+            LocalDateTime somNhat = ThoiGianRangBuocUtil.gioNhanSomNhat(phieuDat);
+            LocalDateTime muonNhat = ThoiGianRangBuocUtil.gioNhanMuonNhat(phieuDat);
+            LocalDateTime mocVao;
+            if (req.getGioVao() != null) {
+                mocVao = ThoiGianRangBuocUtil.phanGiaiGioTrongKhoang(req.getGioVao(), somNhat, muonNhat);
+                if (mocVao == null) {
+                    LocalDateTime ganNhat = ThoiGianRangBuocUtil.mocGanNhat(req.getGioVao(), somNhat, muonNhat);
+                    if (ganNhat != null && ganNhat.isBefore(somNhat)) {
+                        throw new ApiException(HttpStatus.BAD_REQUEST,
+                                "Chỉ được nhận phòng sớm tối đa 60 phút (từ "
+                                        + ThoiGianRangBuocUtil.fmtNgayGio(somNhat)
+                                        + "). Vui lòng tạo đơn mới nếu khách muốn bắt đầu sớm hơn.");
+                    }
+                    throw new ApiException(HttpStatus.BAD_REQUEST,
+                            "Đã quá giờ nhận phòng của phiếu (kết thúc "
+                                    + ThoiGianRangBuocUtil.fmtNgayGio(muonNhat)
+                                    + "). Vui lòng tạo đơn mới.");
+                }
+            } else {
+                mocVao = bayGio;
+            }
+            if (mocVao.isBefore(somNhat)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Chỉ được nhận phòng sớm tối đa 60 phút (từ "
+                                + ThoiGianRangBuocUtil.fmtNgayGio(somNhat)
+                                + "). Vui lòng tạo đơn mới nếu khách muốn bắt đầu sớm hơn.");
+            }
+            if (mocVao.isAfter(muonNhat)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Đã quá giờ nhận phòng của phiếu (kết thúc "
+                                + ThoiGianRangBuocUtil.fmtNgayGio(muonNhat)
+                                + "). Vui lòng tạo đơn mới.");
+            }
+            if (mocVao.isAfter(bayGio.plusMinutes(ThoiGianRangBuocUtil.SAI_SO_TUONG_LAI_PHUT))) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Giờ bắt đầu hát không được ở tương lai. Vui lòng chọn giờ hiện tại hoặc trong khung cho phép.");
+            }
+            gioVao = mocVao.toLocalTime();
+            ngayVao = mocVao.toLocalDate();
             gioRaDuKien = phieuDat.getGioKetThuc();
             tienCoc = phieuDat.getTienCoc() == null ? java.math.BigDecimal.ZERO : phieuDat.getTienCoc();
         } else {
@@ -162,6 +205,7 @@ public class SoDoPhongService {
             tenKhach = req.getTenKhach().trim();
             hangSnapshot = "Thường";
             gioVao = req.getGioVao();
+            ngayVao = LocalDate.now();
             gioRaDuKien = gioVao.plusHours(2);
             tienCoc = java.math.BigDecimal.ZERO;
         }
@@ -173,6 +217,7 @@ public class SoDoPhongService {
         phien.setTenKhach(tenKhach);
         phien.setHangThanhVienSnapshot(hangSnapshot);
         phien.setMaPhienCode(sinhMaPhienCode(phong.getMaPhong()));
+        phien.setNgayVao(ngayVao);
         phien.setGioVao(gioVao);
         phien.setGioRaDuKien(gioRaDuKien);
         phien.setTienCoc(tienCoc);
@@ -186,6 +231,19 @@ public class SoDoPhongService {
         if (phieuDat != null) {
             phieuDat.setTrangThai("Đã nhận phòng");
             phieuDatPhongRepository.save(phieuDat);
+
+            // Báo cho khách hàng: phiên đã mở kèm Mã phiên phòng và giờ vào
+            KhachHang khachPhieu = phieuDat.getKhachHang();
+            if (khachPhieu != null && khachPhieu.getMaKH() != null) {
+                String gioVaoText = gioVao == null ? "--:--" : gioVao.format(GIO_FORMAT);
+                thongBaoService.guiChoKhachHang(
+                        khachPhieu.getMaKH(),
+                        ThongBaoService.PHONG_DANG_HAT,
+                        "Phòng " + phong.getMaPhong() + " (" + phong.getTenPhong() + ") đã bắt đầu hát. "
+                                + "Mã phiên phòng của bạn: " + phien.getMaPhienCode()
+                                + " • Giờ vào: " + gioVaoText + ".",
+                        phien.getMaPhienCode());
+            }
         }
 
         phong.setTrangThai(DANG_HAT);
@@ -253,6 +311,8 @@ public class SoDoPhongService {
                 phien.getHangThanhVienSnapshot(),
                 phien.getGioVao() == null ? null : phien.getGioVao().format(GIO_FORMAT),
                 phien.getGioRaDuKien() == null ? null : phien.getGioRaDuKien().format(GIO_FORMAT),
+                ThoiGianRangBuocUtil.gioRaToiDa(phien) == null ? null
+                        : ThoiGianRangBuocUtil.gioRaToiDa(phien).format(GIO_FORMAT),
                 phien.getTienCoc());
     }
 }

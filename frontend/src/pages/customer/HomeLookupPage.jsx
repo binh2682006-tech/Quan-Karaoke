@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CustomerLayout from '../../components/layout/CustomerLayout.jsx'
 import { getTraCuu } from '../../api/publicApi.js'
+import { Search, X, CalendarDays, GlassWater, DoorOpen, AlertCircle } from 'lucide-react'
 
 const TABS = [
-  { key: 'rooms', label: '🎤 Danh sách phòng' },
-  { key: 'prices', label: '💰 Bảng giá khung giờ' },
-  { key: 'menu', label: '🍽️ Thực đơn dịch vụ' },
+  { key: 'rooms', label: 'Danh sách phòng' },
+  { key: 'prices', label: 'Bảng giá khung giờ' },
+  { key: 'menu', label: 'Thực đơn dịch vụ' },
 ]
 
 const STATUS_META = {
@@ -44,32 +45,40 @@ function StatusBadge({ status }) {
 export default function HomeLookupPage() {
   const [catalog, setCatalog] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
   const [keyword, setKeyword] = useState('')
   const [activeTab, setActiveTab] = useState('rooms')
   const [selectedRoom, setSelectedRoom] = useState('P01')
 
-  useEffect(() => {
-    let alive = true
-    async function load() {
-      setLoading(true)
+  const loadCatalog = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
+    else setRefreshing(true)
+    try {
+      const data = await getTraCuu()
+      setCatalog(data)
       setError('')
-      try {
-        const data = await getTraCuu()
-        if (!alive) return
-        setCatalog(data)
-      } catch (err) {
-        if (!alive) return
+    } catch (err) {
+      if (!silent) {
         setError(err?.response?.data?.message || 'Không tải được dữ liệu tra cứu. Vui lòng thử lại.')
-      } finally {
-        if (alive) setLoading(false)
       }
-    }
-    load()
-    return () => {
-      alive = false
+    } finally {
+      if (!silent) setLoading(false)
+      else setRefreshing(false)
     }
   }, [])
+
+  // Tự làm mới trạng thái phòng gần như ngay lập tức: polling 8 giây + sự kiện realtime
+  useEffect(() => {
+    loadCatalog()
+    const timer = setInterval(() => loadCatalog(true), 8000)
+    const onRealtime = () => loadCatalog(true)
+    window.addEventListener('realtime:refresh', onRealtime)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('realtime:refresh', onRealtime)
+    }
+  }, [loadCatalog])
 
   const kw = keyword.trim().toLowerCase()
   const rooms = catalog?.danhSachPhong || []
@@ -112,8 +121,14 @@ export default function HomeLookupPage() {
             trống, đặt phòng và gọi dịch vụ tận phòng chỉ trong vài giây.
           </p>
           <div className="btn-group">
-            <Link to="/khach-dat-phong" className="btn btn-primary">📅 Đặt phòng ngay</Link>
-            <Link to="/khach-goi-dich-vu" className="btn btn-secondary">🍹 Gọi dịch vụ tại phòng</Link>
+            <Link to="/khach-dat-phong" className="btn btn-primary">
+              <CalendarDays size={16} strokeWidth={1.75} />
+              Đặt phòng ngay
+            </Link>
+            <Link to="/khach-goi-dich-vu" className="btn btn-secondary">
+              <GlassWater size={16} strokeWidth={1.75} />
+              Gọi dịch vụ tại phòng
+            </Link>
           </div>
         </div>
         <div className="hero-stats">
@@ -151,8 +166,17 @@ export default function HomeLookupPage() {
             <button
               type="button"
               className="btn btn-outline btn-sm"
+              onClick={() => loadCatalog(true)}
+              disabled={refreshing}
+            >
+              {refreshing ? 'Đang làm mới...' : '⟳ Làm mới'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
               onClick={() => setKeyword('')}
             >
+              <X size={14} strokeWidth={1.75} />
               Xóa lọc
             </button>
           </div>
@@ -166,14 +190,14 @@ export default function HomeLookupPage() {
               className={`tab-btn ${activeTab === t.key ? 'active' : ''}`}
               onClick={() => setActiveTab(t.key)}
             >
-              {t.key === 'rooms' ? `🎤 Danh sách phòng (${stats.tongSoPhong})` : t.label}
+              {t.key === 'rooms' ? `Danh sách phòng (${stats.tongSoPhong})` : t.label}
             </button>
           ))}
         </div>
 
         {error && (
           <div className="alert alert-danger">
-            <span>⚠️</span>
+            <AlertCircle size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
             <div>{error}</div>
           </div>
         )}
@@ -183,7 +207,7 @@ export default function HomeLookupPage() {
         ) : !error && activeTab === 'rooms' && (
           filteredRooms.length === 0 ? (
             <div className="alert alert-warning">
-              <span>🔎</span>
+              <Search size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
               <div>
                 Không tìm thấy phòng phù hợp với từ khóa <strong>"{kw}"</strong>. Vui lòng thử từ khóa khác.
               </div>
@@ -197,7 +221,7 @@ export default function HomeLookupPage() {
                 <span className="legend-item"><span className="status-dot dot-bao-tri"></span> Bảo trì</span>
               </div>
               <div className="room-workspace">
-                <div className="room-tile-grid">
+                <div className="room-tile-grid room-tile-grid--3">
                   {filteredRooms.map((r) => (
                     <button
                       key={r.maPhong}
@@ -247,7 +271,8 @@ export default function HomeLookupPage() {
                           className="btn btn-primary"
                           style={{ width: '100%' }}
                         >
-                          📅 Đặt phòng loại {activeRoom.tenLoaiPhong}
+                          <CalendarDays size={16} strokeWidth={1.75} />
+                          Đặt phòng loại {activeRoom.tenLoaiPhong}
                         </Link>
                       )}
                     </div>
@@ -261,7 +286,7 @@ export default function HomeLookupPage() {
         {!loading && !error && activeTab === 'prices' && (
           filteredPrices.length === 0 ? (
             <div className="alert alert-warning">
-              <span>🔎</span>
+              <Search size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
               <div>Không tìm thấy bảng giá phù hợp với từ khóa <strong>"{kw}"</strong>.</div>
             </div>
           ) : (
@@ -300,7 +325,7 @@ export default function HomeLookupPage() {
         {!loading && !error && activeTab === 'menu' && (
           filteredServices.length === 0 ? (
             <div className="alert alert-warning">
-              <span>🔎</span>
+              <Search size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
               <div>Không tìm thấy món phù hợp với từ khóa <strong>"{kw}"</strong>.</div>
             </div>
           ) : (

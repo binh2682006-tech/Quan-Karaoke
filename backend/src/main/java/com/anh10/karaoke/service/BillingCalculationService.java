@@ -14,6 +14,7 @@ import com.anh10.karaoke.entity.KhachHang;
 import com.anh10.karaoke.entity.KhieuNai;
 import com.anh10.karaoke.entity.KhungGio;
 import com.anh10.karaoke.entity.PhienPhong;
+import com.anh10.karaoke.entity.PhieuDatPhong;
 import com.anh10.karaoke.entity.PhieuGoiDichVu;
 import com.anh10.karaoke.entity.PhongHat;
 import com.anh10.karaoke.entity.UuDai;
@@ -244,6 +245,7 @@ public class BillingCalculationService {
             }
         }
 
+        LocalDateTime gioRaToiDaMoc = phien == null ? null : ThoiGianRangBuocUtil.gioRaToiDa(phien);
         return new BillPreviewResponse(
                 phong.getMaPhong(),
                 phong.getTenPhong(),
@@ -255,6 +257,8 @@ public class BillingCalculationService {
                 phanTramHang,
                 gioVao.format(GIO_FORMAT),
                 gioRa.format(GIO_FORMAT),
+                gioRaToiDaMoc == null ? null : gioRaToiDaMoc.format(GIO_FORMAT),
+                gioRaToiDaMoc == null ? null : ThoiGianRangBuocUtil.fmtNgayGio(gioRaToiDaMoc),
                 khungGio.getMaKhungGio(),
                 khungGio.getTenKhungGio(),
                 heSo,
@@ -351,23 +355,49 @@ public class BillingCalculationService {
     }
 
     private LocalTime xacDinhGioVao(String gioVaoReq, PhienPhong phien) {
+        LocalTime gioPhien = phien != null && phien.getGioVao() != null
+                ? phien.getGioVao().withSecond(0).withNano(0) : null;
         if (gioVaoReq != null && !gioVaoReq.isBlank()) {
-            return parseGio(gioVaoReq, "giờ vào");
+            LocalTime gioReq = parseGio(gioVaoReq, "giờ vào").withSecond(0).withNano(0);
+            if (gioPhien != null && !gioReq.equals(gioPhien)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Giờ vào do hệ thống ghi nhận, không được chỉnh sửa.");
+            }
+            return gioPhien != null ? gioPhien : gioReq;
         }
-        if (phien != null && phien.getGioVao() != null) {
-            return phien.getGioVao().withSecond(0).withNano(0);
+        if (gioPhien != null) {
+            return gioPhien;
         }
         throw new ApiException(HttpStatus.BAD_REQUEST, "Vui lòng nhập giờ vào để tính hóa đơn.");
     }
 
     private LocalTime xacDinhGioRa(String gioRaReq, LocalTime gioVao, PhienPhong phien) {
+        LocalTime gioRa;
         if (gioRaReq != null && !gioRaReq.isBlank()) {
-            return parseGio(gioRaReq, "giờ ra");
+            gioRa = parseGio(gioRaReq, "giờ ra").withSecond(0).withNano(0);
+        } else if (phien != null && phien.getGioRaDuKien() != null) {
+            gioRa = phien.getGioRaDuKien().withSecond(0).withNano(0);
+        } else {
+            gioRa = gioVao.plusHours(2);
         }
-        if (phien != null && phien.getGioRaDuKien() != null) {
-            return phien.getGioRaDuKien().withSecond(0).withNano(0);
+
+        if (phien != null) {
+            LocalDateTime gioVaoMoc = ThoiGianRangBuocUtil.gioVaoPhien(phien);
+            LocalDateTime mocToiDa = ThoiGianRangBuocUtil.gioRaToiDa(phien);
+            if (gioVaoMoc != null && mocToiDa != null) {
+                LocalDateTime mocRa = gioVaoMoc.toLocalDate().atTime(gioRa).withSecond(0).withNano(0);
+                if (mocRa.isBefore(gioVaoMoc)) {
+                    mocRa = mocRa.plusDays(1);
+                }
+                if (mocRa.isAfter(mocToiDa)) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST,
+                            "Giờ ra vượt quá mức tối đa " + ThoiGianRangBuocUtil.fmtNgayGio(mocToiDa)
+                                    + " (chỉ được muộn tối đa 60 phút). Vui lòng thanh toán phiên hiện tại "
+                                    + "rồi tạo đơn mới cho thời gian tăng thêm.");
+                }
+            }
         }
-        return gioVao.plusHours(2);
+        return gioRa;
     }
 
     private LocalTime parseGio(String value, String nhan) {
@@ -387,6 +417,8 @@ public class BillingCalculationService {
         PhongHat phong = phien.getPhongHat();
         KhachHang khachHang = phien.getKhachHang();
         String tenHang = xacDinhTenHang(khachHang, phien, xacDinhMaHang(khachHang, phien));
+        LocalDateTime mocToiDa = ThoiGianRangBuocUtil.gioRaToiDa(phien);
+        PhieuDatPhong phieu = phien.getPhieuDatPhong();
         return new PhongDangHat(
                 phong.getMaPhong(),
                 phong.getTenPhong(),
@@ -399,6 +431,13 @@ public class BillingCalculationService {
                 phien.getTienCoc(),
                 phien.getGioVao() == null ? null : phien.getGioVao().format(GIO_FORMAT),
                 phien.getGioRaDuKien() == null ? null : phien.getGioRaDuKien().format(GIO_FORMAT),
+                mocToiDa == null ? null : mocToiDa.format(GIO_FORMAT),
+                mocToiDa == null ? null : ThoiGianRangBuocUtil.fmtNgayGio(mocToiDa),
+                ThoiGianRangBuocUtil.ngayVaoPhien(phien) == null ? null
+                        : ThoiGianRangBuocUtil.ngayVaoPhien(phien).toString(),
+                phieu == null,
+                phieu == null || phieu.getNgayHat() == null ? null : phieu.getNgayHat().toString(),
+                phieu == null || phieu.getGioKetThuc() == null ? null : phieu.getGioKetThuc().format(GIO_FORMAT),
                 khieuNaiRepository.existsByPhienPhong_MaPhienPhongAndTrangThai(
                         phien.getMaPhienPhong(), KhieuNaiService.CHO_XU_LY));
     }

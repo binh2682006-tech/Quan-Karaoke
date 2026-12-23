@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import InternalLayout from '../../components/layout/InternalLayout.jsx'
+import Time24Select from '../../components/booking/Time24Select.jsx'
 import { useAuth } from '../../context/AuthContext'
 import { laySoDoPhong, capNhatTrangThaiPhong } from '../../api/soDoPhongApi.js'
+import {
+  khoangNhanPhong,
+  fmtNgayGio,
+  phanGiaiGioTrongKhoang,
+  mocGanNhat,
+  SAI_SO_TUONG_LAI_PHUT,
+  gioCongPhut,
+  buildNewOrderUrl,
+} from '../../utils/khungGio.js'
 
 function fmtMoney(value) {
   return `${Math.round(Number(value || 0)).toLocaleString('vi-VN')} đ`
@@ -14,6 +24,16 @@ function fmtGiaGio(value) {
 
 function fmtGio(t) {
   return t ? String(t).slice(0, 5) : '--:--'
+}
+
+function nowHhMm() {
+  const d = new Date()
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+function todayYmd() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 function dotClass(st) {
@@ -33,6 +53,8 @@ function StatusBadge({ status }) {
 export default function RoomMapPage() {
   const { user, loading } = useAuth()
   const isManager = user?.role === 'QUAN_LY'
+  const [searchParams] = useSearchParams()
+  const roomFromQuery = searchParams.get('room') || ''
 
   const [soDo, setSoDo] = useState(null)
   const [loadingData, setLoadingData] = useState(true)
@@ -50,6 +72,7 @@ export default function RoomMapPage() {
   })
   const [modalAlert, setModalAlert] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [cleaning, setCleaning] = useState(false)
 
   const loadSoDo = useCallback(async () => {
     setLoadingData(true)
@@ -59,6 +82,7 @@ export default function RoomMapPage() {
       const list = data?.danhSachPhong || []
       setSelectedRoomId((prev) => {
         if (prev && list.some((r) => r.maPhong === prev)) return prev
+        if (roomFromQuery && list.some((r) => r.maPhong === roomFromQuery)) return roomFromQuery
         return (list.find((r) => r.trangThai === 'Đang hát') || list[0])?.maPhong || null
       })
     } catch (err) {
@@ -69,7 +93,7 @@ export default function RoomMapPage() {
     } finally {
       setLoadingData(false)
     }
-  }, [])
+  }, [roomFromQuery])
 
   useEffect(() => {
     if (user && (user.role === 'NHAN_VIEN' || user.role === 'QUAN_LY')) {
@@ -107,12 +131,11 @@ export default function RoomMapPage() {
     if (isManager || !room) return
     setModalRoom(room)
     setModalAlert(null)
-    const firstConfirmed = (room.lichDatSapToi || []).find((b) => b.trangThai === 'Đã xác nhận')
     setModalForm({
       trangThaiMoi: room.trangThai,
       maPhieuDat: '',
       tenKhach: '',
-      gioVao: firstConfirmed?.gioBatDau ? fmtGio(firstConfirmed.gioBatDau) : '19:00',
+      gioVao: nowHhMm(),
     })
   }
 
@@ -136,7 +159,7 @@ export default function RoomMapPage() {
       ...prev,
       maPhieuDat,
       tenKhach: booking?.tenKhach || '',
-      gioVao: booking?.gioBatDau ? fmtGio(booking.gioBatDau) : prev.gioVao,
+      gioVao: nowHhMm(),
     }))
   }
 
@@ -171,6 +194,53 @@ export default function RoomMapPage() {
         setModalAlert({ type: 'danger', text: 'Vui lòng nhập giờ bắt đầu hát.' })
         return
       }
+      if (modalForm.maPhieuDat) {
+        const booking = confirmedBookingsOfModal().find((b) => b.maPhieuDat === modalForm.maPhieuDat)
+        const window = booking ? khoangNhanPhong(booking.ngayHat, booking.gioBatDau, booking.gioKetThuc) : null
+        if (window) {
+          const newOrderAction = (
+            <Link
+              className="btn btn-outline btn-sm"
+              style={{ marginLeft: 8 }}
+              to={buildNewOrderUrl({
+                maPhong: modalRoom.maPhong,
+                ngayHat: todayYmd(),
+                gioBatDau: nowHhMm(),
+                gioKetThuc: gioCongPhut(nowHhMm(), 120),
+              })}
+            >
+              Tạo đơn mới
+            </Link>
+          )
+          const mocVao = phanGiaiGioTrongKhoang(modalForm.gioVao, window.somNhat, window.muonNhat)
+          if (!mocVao) {
+            const ganNhat = mocGanNhat(modalForm.gioVao, window.somNhat, window.muonNhat)
+            if (ganNhat && ganNhat < window.somNhat) {
+              setModalAlert({
+                type: 'danger',
+                text: `Chỉ được nhận phòng sớm tối đa 60 phút (từ ${fmtNgayGio(window.somNhat)}). Nếu khách muốn bắt đầu sớm hơn, hãy tạo đơn mới.`,
+                action: newOrderAction,
+              })
+            } else {
+              setModalAlert({
+                type: 'danger',
+                text: `Đã quá giờ nhận phòng của phiếu (kết thúc ${fmtNgayGio(window.muonNhat)}). Vui lòng tạo đơn mới.`,
+                action: newOrderAction,
+              })
+            }
+            return
+          }
+          const bayGio = new Date()
+          bayGio.setSeconds(0, 0)
+          if (mocVao.getTime() > bayGio.getTime() + SAI_SO_TUONG_LAI_PHUT * 60000) {
+            setModalAlert({
+              type: 'danger',
+              text: 'Giờ bắt đầu hát không được ở tương lai. Vui lòng chọn giờ hiện tại hoặc trong khung cho phép.',
+            })
+            return
+          }
+        }
+      }
     }
 
     const payload = isCheckin
@@ -201,8 +271,40 @@ export default function RoomMapPage() {
     }
   }
 
+  async function handleFinishCleaning(room) {
+    if (isManager || !room) return
+    setAlert(null)
+    setCleaning(true)
+    try {
+      await capNhatTrangThaiPhong(room.maPhong, { trangThaiMoi: 'Trống' })
+      await loadSoDo()
+      setAlert({
+        type: 'success',
+        text: `Phòng ${room.maPhong} đã dọn xong và chuyển về Trống.`,
+      })
+    } catch (err) {
+      setAlert({
+        type: 'danger',
+        text: err?.response?.data?.message || 'Không cập nhật được trạng thái phòng.',
+      })
+    } finally {
+      setCleaning(false)
+    }
+  }
+
   const isCheckinMode =
     modalRoom && modalForm.trangThaiMoi === 'Đang hát' && modalRoom.trangThai !== 'Đang hát'
+
+  const modalBooking = useMemo(() => {
+    if (!modalRoom || !modalForm.maPhieuDat) return null
+    return confirmedBookingsOfModal().find((b) => b.maPhieuDat === modalForm.maPhieuDat) || null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modalRoom, modalForm.maPhieuDat])
+
+  const modalWindow = useMemo(
+    () => (modalBooking ? khoangNhanPhong(modalBooking.ngayHat, modalBooking.gioBatDau, modalBooking.gioKetThuc) : null),
+    [modalBooking],
+  )
 
   const subtitle = isManager
     ? 'Chế độ Giám sát dành cho Quản lý — Theo dõi trực tiếp tình trạng 10 phòng hát (Chỉ xem)'
@@ -238,14 +340,12 @@ export default function RoomMapPage() {
 
       {alert && (
         <div className={`alert alert-${alert.type}`}>
-          <span>{alert.type === 'success' ? '✅' : alert.type === 'warning' ? '⚠️' : '❌'}</span>
           <div>{alert.text}</div>
         </div>
       )}
 
       {isManager && (
         <div className="alert alert-info">
-          <span>👁️</span>
           <div>
             <strong>Chế độ Giám sát (Chỉ xem):</strong> Tài khoản Quản lý chỉ theo dõi tình trạng vận hành
             phòng. Các thao tác nhận khách, cập nhật trạng thái, gọi dịch vụ và thanh toán do Nhân viên thực hiện.
@@ -389,6 +489,12 @@ export default function RoomMapPage() {
                       <strong>{fmtGio(activeRoom.phienHienTai.gioRaDuKien)}</strong>
                     </div>
                   )}
+                  {activeRoom.phienHienTai.gioRaToiDa && (
+                    <div className="detail-kv">
+                      <span className="text-muted">Giờ ra tối đa</span>
+                      <strong>{fmtGio(activeRoom.phienHienTai.gioRaToiDa)}</strong>
+                    </div>
+                  )}
                   {activeRoom.phienHienTai.maPhieuDat && (
                     <div className="detail-kv">
                       <span className="text-muted">Phiếu đặt trước</span>
@@ -425,14 +531,24 @@ export default function RoomMapPage() {
 
               {isManager ? (
                 <div className="alert alert-info" style={{ marginBottom: 0 }}>
-                  <span>👁️</span>
-                  <div>
+                                  <div>
                     <strong>Chế độ Giám sát (Chỉ xem):</strong> Tài khoản Quản lý không thực hiện thao tác trên
                     sơ đồ phòng.
                   </div>
                 </div>
               ) : (
                 <div className="btn-group">
+                  {activeRoom.trangThai === 'Đang dọn' && (
+                    <button
+                      type="button"
+                      className="btn btn-success"
+                      style={{ flex: '1 1 100%' }}
+                      disabled={cleaning}
+                      onClick={() => handleFinishCleaning(activeRoom)}
+                    >
+                      {cleaning ? 'Đang cập nhật...' : 'Đã dọn xong → Trống'}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="btn btn-secondary"
@@ -444,10 +560,10 @@ export default function RoomMapPage() {
                   {activeRoom.trangThai === 'Đang hát' && (
                     <>
                       <Link to={`/goi-dich-vu?room=${activeRoom.maPhong}`} className="btn btn-primary" style={{ flex: 1 }}>
-                        🍹 Gọi dịch vụ
+Gọi dịch vụ
                       </Link>
                       <Link to={`/thanh-toan?room=${activeRoom.maPhong}`} className="btn btn-primary" style={{ flex: 1 }}>
-                        💳 Thanh toán
+Thanh toán
                       </Link>
                     </>
                   )}
@@ -470,8 +586,10 @@ export default function RoomMapPage() {
             <div className="modal-body">
               {modalAlert && (
                 <div className={`alert alert-${modalAlert.type}`}>
-                  <span>{modalAlert.type === 'danger' ? '🚫' : '⚠️'}</span>
-                  <div>{modalAlert.text}</div>
+                  <div>
+                    {modalAlert.text}
+                    {modalAlert.action}
+                  </div>
                 </div>
               )}
 
@@ -504,6 +622,15 @@ export default function RoomMapPage() {
                         </option>
                       ))}
                     </select>
+                    {modalWindow ? (
+                      <div className="text-muted" style={{ fontSize: 12.5, marginTop: 6 }}>
+                        Được nhận phòng từ {fmtNgayGio(modalWindow.somNhat)} đến {fmtNgayGio(modalWindow.muonNhat)} (sớm tối đa 60 phút).
+                      </div>
+                    ) : (
+                      <div className="text-muted" style={{ fontSize: 12.5, marginTop: 6 }}>
+                        Khách vãng lai: dự kiến 2 giờ, được trả phòng muộn tối đa 60 phút.
+                      </div>
+                    )}
                   </div>
                   <div className="form-grid">
                     <div className="form-group">
@@ -517,11 +644,11 @@ export default function RoomMapPage() {
                       />
                     </div>
                     <div className="form-group">
-                      <label>Giờ bắt đầu hát <span className="req">*</span></label>
-                      <input
-                        type="time"
+                      <label>Giờ bắt đầu hát (24h) <span className="req">*</span></label>
+                      <Time24Select
+                        ariaLabel="Giờ bắt đầu hát"
                         value={modalForm.gioVao}
-                        onChange={(e) => setModalForm((prev) => ({ ...prev, gioVao: e.target.value }))}
+                        onChange={(value) => setModalForm((prev) => ({ ...prev, gioVao: value }))}
                       />
                     </div>
                   </div>

@@ -9,7 +9,7 @@ export default function ManagerServicesPage() {
   const [groups, setGroups] = useState([])
   const [nhom, setNhom] = useState('ALL')
   const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState({ tenDichVu: '', maNhomDV: 'NDV01', donGiaBan: 20000, soLuongTon: 0, trangThai: 'Đang bán' })
+  const [form, setForm] = useState({ tenDichVu: '', maNhomDV: '', donGiaBan: 20000, soLuongTon: 0, trangThai: 'Đang bán' })
   const [msg, setMsg] = useState(null)
 
   const load = async (g = nhom) => {
@@ -17,6 +17,9 @@ export default function ManagerServicesPage() {
       const [s, gs] = await Promise.all([quanLyApi.getServices(g), quanLyApi.getServiceGroups()])
       setServices(s)
       setGroups(gs)
+      if (gs.length > 0) {
+        setForm((prev) => (gs.some((it) => it.maNhomDV === prev.maNhomDV) ? prev : { ...prev, maNhomDV: gs[0].maNhomDV }))
+      }
     } catch (e) {
       setMsg({ type: 'error', text: e.response?.data?.message || 'Không tải được thực đơn.' })
     }
@@ -35,11 +38,11 @@ export default function ManagerServicesPage() {
         await quanLyApi.updateService(editing, payload)
         setMsg({ type: 'success', text: `Đã cập nhật dịch vụ ${editing}.` })
       } else {
-        await quanLyApi.createService(payload)
-        setMsg({ type: 'success', text: `Đã thêm dịch vụ "${payload.tenDichVu}".` })
+        const created = await quanLyApi.createService(payload)
+        setMsg({ type: 'success', text: `Đã thêm dịch vụ ${created.maDichVu} — "${payload.tenDichVu}".` })
       }
       setEditing(null)
-      setForm({ tenDichVu: '', maNhomDV: groups[0]?.maNhomDV || 'NDV01', donGiaBan: 20000, soLuongTon: 0, trangThai: 'Đang bán' })
+      setForm({ tenDichVu: '', maNhomDV: groups[0]?.maNhomDV || '', donGiaBan: 20000, soLuongTon: 0, trangThai: 'Đang bán' })
       await load()
     } catch (err) {
       setMsg({ type: 'error', text: err.response?.data?.message || 'Lưu dịch vụ thất bại.' })
@@ -58,7 +61,7 @@ export default function ManagerServicesPage() {
 
   return (
     <InternalLayout title="Quản lý dịch vụ" subtitle="Danh mục thực đơn: thêm mới, sửa giá bán & mở bán / ngừng bán" allowedRoles={['QUAN_LY']}>
-      {msg && <div className={`alert ${msg.type === 'error' ? 'alert-error' : 'alert-success'}`} style={{ marginBottom: 16 }}>{msg.text}</div>}
+      {msg && <div className={`alert ${msg.type === 'error' ? 'alert-danger' : 'alert-success'}`} style={{ marginBottom: 16 }}>{msg.text}</div>}
 
       <form className="card" onSubmit={save} style={{ marginBottom: 20 }}>
         <h3 className="card-title" style={{ marginBottom: 12 }}>{editing ? `Sửa dịch vụ ${editing}` : 'Thêm dịch vụ / mặt hàng mới'}</h3>
@@ -67,7 +70,7 @@ export default function ManagerServicesPage() {
           <select className="form-input" value={form.maNhomDV} onChange={(e) => setForm({ ...form, maNhomDV: e.target.value })}>
             {groups.map((g) => <option key={g.maNhomDV} value={g.maNhomDV}>{g.tenNhomDV}</option>)}
           </select>
-          <input className="form-input" type="number" min="1000" step="1000" placeholder="Đơn giá bán" value={form.donGiaBan} onChange={(e) => setForm({ ...form, donGiaBan: e.target.value })} required />
+          <input className="form-input" type="number" min="0" step="1000" placeholder="Đơn giá bán" value={form.donGiaBan} onChange={(e) => setForm({ ...form, donGiaBan: e.target.value })} required />
           <input className="form-input" type="number" min="0" placeholder="Tồn kho" value={form.soLuongTon} onChange={(e) => setForm({ ...form, soLuongTon: e.target.value })} required />
           <select className="form-input" value={form.trangThai} onChange={(e) => setForm({ ...form, trangThai: e.target.value })}>
             <option value="Đang bán">Đang bán</option>

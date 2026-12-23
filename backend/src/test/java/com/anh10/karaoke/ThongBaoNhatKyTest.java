@@ -3,7 +3,11 @@ package com.anh10.karaoke;
 import com.anh10.karaoke.entity.NhatKy;
 import com.anh10.karaoke.entity.ThongBao;
 import com.anh10.karaoke.dto.AuthResponse;
+import com.anh10.karaoke.repository.KhieuNaiRepository;
 import com.anh10.karaoke.repository.NhatKyRepository;
+import com.anh10.karaoke.repository.PhieuDatPhongRepository;
+import com.anh10.karaoke.repository.PhieuGoiDichVuRepository;
+import com.anh10.karaoke.repository.PhieuNhapHangRepository;
 import com.anh10.karaoke.repository.ThongBaoRepository;
 import com.anh10.karaoke.service.NhatKyService;
 import com.anh10.karaoke.service.ThongBaoService;
@@ -16,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -48,6 +53,18 @@ class ThongBaoNhatKyTest {
 
     @Autowired
     private NhatKyRepository nhatKyRepository;
+
+    @Autowired
+    private PhieuDatPhongRepository phieuDatPhongRepository;
+
+    @Autowired
+    private PhieuGoiDichVuRepository phieuGoiDichVuRepository;
+
+    @Autowired
+    private KhieuNaiRepository khieuNaiRepository;
+
+    @Autowired
+    private PhieuNhapHangRepository phieuNhapHangRepository;
 
     private final Pattern tokenPattern = Pattern.compile("\"token\":\"([^\"]+)\"");
 
@@ -97,47 +114,68 @@ class ThongBaoNhatKyTest {
     }
 
     @Test
-    void dongBoTraDungBonChiSoBadgeVaDanhDauDaDoc() throws Exception {
-        thongBaoService.guiChoTaiKhoan("TK02", ThongBaoService.DAT_PHONG_MOI, "Khách vừa gửi phiếu đặt phòng", "DP-001");
-        thongBaoService.guiChoTaiKhoan("TK02", ThongBaoService.GOI_MON_MOI, "Phòng P05 vừa gọi món", "GM-001");
-        thongBaoService.guiChoTaiKhoan("TK02", ThongBaoService.GOI_MON_MOI, "Phòng VIP01 vừa gọi món", "GM-002");
+    void dongBoDemBadgeTuDuLieuNghiepVuVaDanhDauDaDoc() throws Exception {
+        phieuDatPhongRepository.deleteAll();
+
+        // Khách gửi yêu cầu đặt phòng mới -> sinh 1 phiếu Chờ xác nhận + thông báo cho Nhân viên
+        String customerToken = loginToken("0988123456", "CUSTOMER");
+        String ngay = LocalDate.now().plusDays(10).toString();
+        String bookingBody = "{\"maPhong\":\"P01\",\"soNguoi\":6,\"ngayHat\":\"" + ngay + "\""
+                + ",\"gioBatDau\":\"08:00\",\"gioKetThuc\":\"10:00\""
+                + ",\"xacNhanQua\":\"SMS\",\"ghiChu\":\"Test badge\"}";
+        MvcResult bookingRes = mockMvc.perform(post("/api/khach/dat-phong")
+                        .header("Authorization", "Bearer " + customerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingBody))
+                .andExpect(status().isOk())
+                .andReturn();
+        Matcher matcher = Pattern.compile("\"maPhieuDat\":\"([^\"]+)\"")
+                .matcher(bookingRes.getResponse().getContentAsString());
+        assertTrue(matcher.find(), "Không lấy được mã phiếu");
+        String maPhieu = matcher.group(1);
+
+        long expectedOrders = phieuGoiDichVuRepository.countByTrangThai("Chờ xác nhận");
+        long expectedComplaints = khieuNaiRepository.countByTrangThai("Chờ xử lý");
+        long expectedImports = phieuNhapHangRepository.countByTrangThai("Chờ duyệt");
 
         String token = loginToken("nhanvien", "INTERNAL");
         mockMvc.perform(get("/api/thong-bao/dong-bo")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.unreadCount").value(3))
+                .andExpect(jsonPath("$.unreadCount").value(1))
                 .andExpect(jsonPath("$.badges.length()").value(4))
                 .andExpect(jsonPath("$.badges.pendingBookings").value(1))
-                .andExpect(jsonPath("$.badges.pendingOrders").value(2))
-                .andExpect(jsonPath("$.badges.pendingComplaints").value(0))
-                .andExpect(jsonPath("$.badges.pendingImports").value(0))
+                .andExpect(jsonPath("$.badges.pendingOrders").value((int) expectedOrders))
+                .andExpect(jsonPath("$.badges.pendingComplaints").value((int) expectedComplaints))
+                .andExpect(jsonPath("$.badges.pendingImports").value((int) expectedImports))
                 .andExpect(jsonPath("$.lastEventTimestamp").isNotEmpty());
 
-        // Đọc 1 thông báo -> giảm số chưa đọc
-        Integer maTB = thongBaoRepository.findAll().stream()
-                .filter(tb -> "DP-001".equals(tb.getMaThamChieu()))
-                .findFirst().orElseThrow().getMaTB();
-        mockMvc.perform(patch("/api/thong-bao/" + maTB + "/read")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk());
-
-        mockMvc.perform(get("/api/thong-bao/dong-bo")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.unreadCount").value(2))
-                .andExpect(jsonPath("$.badges.pendingBookings").value(0));
-
-        // Đánh dấu tất cả đã đọc
+        // Đánh dấu tất cả đã đọc -> chấm đỏ KHÔNG đổi vì phiếu vẫn Chờ xác nhận
         mockMvc.perform(patch("/api/thong-bao/read-all")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
-
         mockMvc.perform(get("/api/thong-bao/dong-bo")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.unreadCount").value(0))
-                .andExpect(jsonPath("$.badges.pendingOrders").value(0));
+                .andExpect(jsonPath("$.badges.pendingBookings").value(1));
+
+        // Nhân viên xác nhận phiếu -> chấm đỏ về 0 và thông báo chờ duyệt được dọn
+        mockMvc.perform(patch("/api/nhan-vien/dat-phong/" + maPhieu + "/xac-nhan")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/thong-bao/dong-bo")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.badges.pendingBookings").value(0));
+        assertTrue(thongBaoRepository.findAll().stream()
+                        .filter(tb -> ThongBaoService.DAT_PHONG_MOI.equals(tb.getLoaiSuKien()))
+                        .filter(tb -> maPhieu.equals(tb.getMaThamChieu()))
+                        .allMatch(tb -> Boolean.TRUE.equals(tb.getDaDoc())),
+                "Thông báo chờ duyệt phải được đánh dấu đã đọc sau khi xác nhận");
+
+        phieuDatPhongRepository.deleteAll();
+        thongBaoRepository.deleteAll();
     }
 
     @Test

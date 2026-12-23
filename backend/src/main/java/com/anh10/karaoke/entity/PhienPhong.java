@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
@@ -52,6 +53,10 @@ public class PhienPhong {
     /** Mã phiên bảo mật dạng <MAPHONG>-<4_SO>, VD P05-8421. */
     @Column(name = "MaPhienCode", nullable = false, unique = true, length = 20)
     private String maPhienCode;
+
+    /** Ngày thực tế mở phiên (dùng so sánh thời điểm tuyệt đối, hỗ trợ qua nửa đêm). */
+    @Column(name = "NgayVao")
+    private LocalDate ngayVao;
 
     @Column(name = "GioVao", nullable = false)
     private LocalTime gioVao;

@@ -16,5 +16,7 @@ public interface PhieuGoiDichVuRepository extends JpaRepository<PhieuGoiDichVu, 
 
     List<PhieuGoiDichVu> findByTrangThaiOrderByThoiGianGoiDesc(String trangThai);
 
+    long countByTrangThai(String trangThai);
+
     Optional<PhieuGoiDichVu> findTopByMaPhieuGoiStartingWithOrderByMaPhieuGoiDesc(String prefix);
 }

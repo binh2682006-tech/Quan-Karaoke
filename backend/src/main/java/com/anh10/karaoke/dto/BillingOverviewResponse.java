@@ -25,6 +25,12 @@ public record BillingOverviewResponse(
             BigDecimal tienCoc,
             String gioVao,
             String gioRaDuKien,
+            String gioRaToiDa,
+            String gioRaToiDaText,
+            String ngayVao,
+            boolean laKhachVangLai,
+            String ngayHatDat,
+            String gioDatKetThuc,
             boolean coKhieuNaiChoXuLy
     ) {
     }

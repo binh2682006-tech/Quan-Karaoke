@@ -53,7 +53,7 @@ export default function ManagerImportApprovalPage() {
       allowedRoles={['QUAN_LY']}
     >
       {msg && (
-        <div className={`alert ${msg.type === 'error' ? 'alert-error' : 'alert-success'}`} style={{ marginBottom: 16 }}>
+        <div className={`alert ${msg.type === 'error' ? 'alert-danger' : 'alert-success'}`} style={{ marginBottom: 16 }}>
           {msg.text}
         </div>
       )}

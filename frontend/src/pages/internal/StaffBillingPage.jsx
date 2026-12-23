@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import InternalLayout from '../../components/layout/InternalLayout.jsx'
+import Time24Select from '../../components/booking/Time24Select.jsx'
+import { buildNewOrderUrl, ngayCong, gioCongPhut } from '../../utils/khungGio.js'
 import {
   layPhongDangHatThanhToan,
   tinhTienTamTinh,
@@ -30,6 +32,11 @@ function todayCompact() {
   return `${d.getFullYear()}${mm}${dd}`
 }
 
+function todayYmd() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export default function StaffBillingPage() {
   const [searchParams] = useSearchParams()
   const roomFromQuery = searchParams.get('room') || ''
@@ -56,6 +63,7 @@ export default function StaffBillingPage() {
   const [submitting, setSubmitting] = useState(false)
   const [lastCheckout, setLastCheckout] = useState(null)
   const [downloading, setDownloading] = useState('')
+  const [billingTab, setBillingTab] = useState('thu-tien')
 
   // Modal gửi yêu cầu khiếu nại
   const [complaintOpen, setComplaintOpen] = useState(false)
@@ -179,6 +187,21 @@ export default function StaffBillingPage() {
   const hasPendingComplaint = Boolean(bill?.coKhieuNaiChoXuLy)
   const payLocked = hasPendingComplaint || !bill || submitting
 
+  const newOrderUrl = useMemo(() => {
+    if (!activeRoom) return null
+    const batDau = gioRa || activeRoom.gioRaToiDa || activeRoom.gioRaDuKien || ''
+    const gioVaoPhong = String(activeRoom.gioVao || '').slice(0, 5)
+    const base = activeRoom.ngayHatDat || activeRoom.ngayVao || todayYmd()
+    const ngayHat = batDau && gioVaoPhong && batDau <= gioVaoPhong ? ngayCong(base, 1) : base
+    const gioKetThuc = batDau ? gioCongPhut(batDau, 120) : ''
+    return buildNewOrderUrl({
+      maPhong: activeRoom.maPhong,
+      ngayHat,
+      gioBatDau: batDau,
+      gioKetThuc,
+    })
+  }, [activeRoom, gioRa])
+
   async function handleCheckout(method) {
     if (!bill || payLocked) return
     setSubmitting(true)
@@ -200,7 +223,7 @@ export default function StaffBillingPage() {
       setComplaintOpen(false)
       setAlert({
         type: 'success',
-        text: `Thanh toán thành công hóa đơn ${res.maHoaDon} (${fmtMoney(res.tongThanhToan)} • ${res.phuongThuc}). Đã tích +${res.diemCong} điểm${res.nangHang ? `, nâng hạng ${res.hangThanhVienMoi}` : ''} và đưa phòng ${res.maPhong} về trạng thái Trống!`,
+        text: `Thanh toán thành công hóa đơn ${res.maHoaDon} (${fmtMoney(res.tongThanhToan)} • ${res.phuongThuc}). Đã tích +${res.diemCong} điểm${res.nangHang ? `, nâng hạng ${res.hangThanhVienMoi}` : ''} và chuyển phòng ${res.maPhong} sang trạng thái Đang dọn (dọn xong tại Sơ đồ phòng để mở lại).`,
       })
       await Promise.all([loadOverview(true), loadHistory()])
     } catch (err) {
@@ -293,11 +316,20 @@ export default function StaffBillingPage() {
     >
       {alert && (
         <div className={`alert alert-${alert.type}`}>
-          <span>{alert.type === 'success' ? '✅' : alert.type === 'info' ? 'ℹ️' : '❌'}</span>
           <div>{alert.text}</div>
         </div>
       )}
 
+      <div className="tab-bar" style={{ marginBottom: 18 }}>
+        <button type="button" className={`tab-btn ${billingTab === 'thu-tien' ? 'active' : ''}`} onClick={() => setBillingTab('thu-tien')}>
+          Thu tiền &amp; Hóa đơn
+        </button>
+        <button type="button" className={`tab-btn ${billingTab === 'lich-su' ? 'active' : ''}`} onClick={() => setBillingTab('lich-su')}>
+          Lịch sử hóa đơn ({history.length})
+        </button>
+      </div>
+
+      {billingTab === 'thu-tien' && (
       <div className="split-layout">
         <div className="card no-print" style={{ marginBottom: 0 }}>
           <div className="card-header">
@@ -326,7 +358,6 @@ export default function StaffBillingPage() {
             </div>
           ) : phongDangHat.length === 0 ? (
             <div className="alert alert-warning">
-              <span>⚠️</span>
               <div>Hiện không có phòng nào đang hát cần thanh toán.</div>
             </div>
           ) : (
@@ -340,26 +371,26 @@ export default function StaffBillingPage() {
                     {phongDangHat.map((r) => (
                       <option key={r.maPhienCode || r.maPhong} value={r.maPhong}>
                         {r.maPhong} — {r.tenPhong} ({r.tenKhach || 'Khách vãng lai'})
-                        {r.coKhieuNaiChoXuLy ? ' [⏳ Chờ Quản lý duyệt KN]' : ''}
+                        {r.coKhieuNaiChoXuLy ? ' [Chờ Quản lý duyệt KN]' : ''}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div className="form-group">
-                  <label>Giờ vào</label>
-                  <input
-                    type="time"
-                    value={gioVao}
-                    onChange={(e) => setGioVao(e.target.value)}
-                  />
+                  <label>Giờ vào (hệ thống ghi nhận)</label>
+                  <input type="text" value={gioVao} disabled readOnly />
+                  <div className="text-muted" style={{ fontSize: 12.5 }}>
+                    Không được chỉnh sửa giờ vào.
+                  </div>
                 </div>
                 <div className="form-group">
-                  <label>Giờ ra (kết thúc)</label>
-                  <input
-                    type="time"
-                    value={gioRa}
-                    onChange={(e) => setGioRa(e.target.value)}
-                  />
+                  <label>Giờ ra (kết thúc) <span className="req">*</span></label>
+                  <Time24Select ariaLabel="Giờ ra" value={gioRa} onChange={setGioRa} />
+                  {activeRoom && (
+                    <div className="text-muted" style={{ fontSize: 12.5 }}>
+                      Tối đa {activeRoom.gioRaToiDaText || activeRoom.gioRaToiDa || '--:--'} (muộn tối đa 60 phút).
+                    </div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label>Khung giờ / Loại ngày</label>
@@ -382,6 +413,19 @@ export default function StaffBillingPage() {
                   </select>
                 </div>
               </div>
+
+              {calcError && (
+                <div className="alert alert-danger">
+                  <div>
+                    {calcError}
+                    {newOrderUrl && (
+                      <Link className="btn btn-outline btn-sm" style={{ marginLeft: 8 }} to={newOrderUrl}>
+                        Tạo đơn mới
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {activeRoom && (
                 <div style={{ marginBottom: 14 }}>
@@ -409,7 +453,6 @@ export default function StaffBillingPage() {
 
               {hasPendingComplaint && (
                 <div className="alert alert-warning">
-                  <span>⏳</span>
                   <div>
                     <strong>Đang chờ Quản lý giải quyết khiếu nại của phòng {bill?.maPhong}.</strong>
                     <br />
@@ -420,7 +463,6 @@ export default function StaffBillingPage() {
 
               {!hasPendingComplaint && bill?.trangThaiKhieuNai && (
                 <div className={`alert ${bill.trangThaiKhieuNai === 'Đã chấp nhận' ? 'alert-success' : 'alert-info'}`}>
-                  <span>{bill.trangThaiKhieuNai === 'Đã chấp nhận' ? '✅' : 'ℹ️'}</span>
                   <div>
                     <strong>Quản lý đã {bill.trangThaiKhieuNai.toLowerCase()} khiếu nại:</strong>
                     <br />
@@ -446,7 +488,7 @@ export default function StaffBillingPage() {
                   onClick={openComplaintModal}
                   disabled={!bill || hasPendingComplaint}
                 >
-                  📨 Gửi yêu cầu khiếu nại lên Quản lý
+Gửi yêu cầu khiếu nại lên Quản lý
                 </button>
               </div>
               <div className="table-wrap" style={{ marginBottom: 16 }}>
@@ -549,8 +591,7 @@ export default function StaffBillingPage() {
                       </div>
                       {qrFail && (
                         <div className="alert alert-danger">
-                          <span>❌</span>
-                          <div>
+                                                      <div>
                             Giao dịch chuyển khoản/QR chưa được xác nhận thành công. Vui lòng thử lại hoặc{' '}
                             <strong>chọn phương thức thanh toán khác</strong> (Tiền mặt).
                           </div>
@@ -564,7 +605,7 @@ export default function StaffBillingPage() {
                           disabled={payLocked}
                           onClick={() => handleCheckout('Chuyển khoản/QR')}
                         >
-                          {submitting ? 'Đang xử lý...' : '✅ Xác nhận đã nhận tiền'}
+{submitting ? 'Đang xử lý...' : 'Xác nhận đã nhận tiền'}
                         </button>
                         <button
                           type="button"
@@ -572,7 +613,7 @@ export default function StaffBillingPage() {
                           disabled={submitting}
                           onClick={() => setQrFail(true)}
                         >
-                          ❌ Giao dịch chưa thành công
+Giao dịch chưa thành công
                         </button>
                       </div>
                     </>
@@ -586,7 +627,7 @@ export default function StaffBillingPage() {
                       disabled={payLocked}
                       onClick={() => handleCheckout('Tiền mặt')}
                     >
-                      {submitting ? 'Đang xử lý...' : '💵 Xác nhận đã nhận tiền mặt & In hóa đơn'}
+                      {submitting ? 'Đang xử lý...' : 'Xác nhận đã nhận tiền mặt & In hóa đơn'}
                     </button>
                   )}
                 </div>
@@ -602,7 +643,7 @@ export default function StaffBillingPage() {
                   >
                     {downloading === lastCheckout.maHoaDon
                       ? 'Đang tải PDF...'
-                      : `🖨️ Tải PDF / In hóa đơn ${lastCheckout.maHoaDon}`}
+                      : `Tải PDF / In hóa đơn ${lastCheckout.maHoaDon}`}
                   </button>
                 </div>
               )}
@@ -625,7 +666,7 @@ export default function StaffBillingPage() {
               onClick={() => window.print()}
               disabled={!bill}
             >
-              🖨️ In hóa đơn
+In hóa đơn
             </button>
           </div>
 
@@ -708,72 +749,82 @@ export default function StaffBillingPage() {
                   <span>{fmtMoney(bill.tongThanhToan)}</span>
                 </div>
                 <div style={{ fontSize: 14, color: 'var(--accent-text)', marginTop: 8 }}>
-                  ⭐ Điểm tích lũy cộng thêm dự kiến: <strong>+{bill.diemCongDuKien} điểm</strong>
+Điểm tích lũy cộng thêm dự kiến: <strong>+{bill.diemCongDuKien} điểm</strong>
                 </div>
               </>
             )}
           </div>
 
-          <div style={{ marginTop: 20 }} className="no-print">
-            <div className="fw-bold" style={{ marginBottom: 8 }}>
-              Hóa đơn đã hoàn tất gần đây
-            </div>
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Mã HĐ</th>
-                    <th>Ngày</th>
-                    <th>Phòng</th>
-                    <th>Khách hàng</th>
-                    <th className="text-right">Tổng TT</th>
-                    <th>PT</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {history.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="text-center text-muted">
-                        Chưa có hóa đơn nào.
-                      </td>
-                    </tr>
-                  ) : (
-                    history.map((inv) => (
-                      <tr key={inv.maHoaDon}>
-                        <td className="fw-bold">{inv.maHoaDon}</td>
-                        <td>{inv.ngayLap}</td>
-                        <td>
-                          <span className="badge badge-purple">{inv.maPhong}</span>
-                        </td>
-                        <td>{inv.tenKhach}</td>
-                        <td className="text-right fw-bold">{fmtMoney(inv.tongThanhToan)}</td>
-                        <td>{inv.phuongThuc}</td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn btn-outline btn-sm"
-                            onClick={() => handleDownloadPdf(inv.maHoaDon)}
-                            disabled={downloading === inv.maHoaDon}
-                          >
-                            {downloading === inv.maHoaDon ? '...' : '📄 PDF'}
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
       </div>
+      )}
+
+      {billingTab === 'lich-su' && (
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <div className="card-title">Lịch sử hóa đơn đã hoàn tất</div>
+              <div className="card-subtitle">Toàn bộ hóa đơn gần đây, tải PDF hoặc in lại</div>
+            </div>
+            <button type="button" className="btn btn-outline btn-sm" onClick={loadHistory} disabled={loading}>
+              Làm mới
+            </button>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã HĐ</th>
+                  <th>Ngày</th>
+                  <th>Phòng</th>
+                  <th>Khách hàng</th>
+                  <th className="text-right">Tổng TT</th>
+                  <th>PT</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="text-center text-muted">
+                      Chưa có hóa đơn nào.
+                    </td>
+                  </tr>
+                ) : (
+                  history.map((inv) => (
+                    <tr key={inv.maHoaDon}>
+                      <td className="fw-bold">{inv.maHoaDon}</td>
+                      <td>{inv.ngayLap}</td>
+                      <td>
+                        <span className="badge badge-purple">{inv.maPhong}</span>
+                      </td>
+                      <td>{inv.tenKhach}</td>
+                      <td className="text-right fw-bold">{fmtMoney(inv.tongThanhToan)}</td>
+                      <td>{inv.phuongThuc}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => handleDownloadPdf(inv.maHoaDon)}
+                          disabled={downloading === inv.maHoaDon}
+                        >
+                          {downloading === inv.maHoaDon ? '...' : 'PDF'}
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {complaintOpen && bill && (
         <div className="modal-backdrop">
           <div className="modal">
             <div className="modal-header">
-              <div className="card-title">📨 Gửi yêu cầu xử lý khiếu nại lên Quản lý</div>
+              <div className="card-title">Gửi yêu cầu xử lý khiếu nại lên Quản lý</div>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
@@ -785,7 +836,6 @@ export default function StaffBillingPage() {
             </div>
             <div className="modal-body">
               <div className="alert alert-info" style={{ marginBottom: 14 }}>
-                <span>ℹ️</span>
                 <div>
                   Nhân viên ghi nhận nội dung khách phản ánh và số liệu đề xuất điều chỉnh.{' '}
                   <strong>Quản lý</strong> sẽ là người phê duyệt điều chỉnh trước khi xuất hóa đơn.
@@ -793,7 +843,6 @@ export default function StaffBillingPage() {
               </div>
               {complaintError && (
                 <div className="alert alert-danger">
-                  <span>❌</span>
                   <div>{complaintError}</div>
                 </div>
               )}
@@ -883,7 +932,7 @@ export default function StaffBillingPage() {
                 onClick={handleSubmitComplaint}
                 disabled={complaintSubmitting}
               >
-                {complaintSubmitting ? 'Đang gửi...' : '📨 Gửi lên Quản lý xử lý'}
+{complaintSubmitting ? 'Đang gửi...' : 'Gửi lên Quản lý xử lý'}
               </button>
             </div>
           </div>

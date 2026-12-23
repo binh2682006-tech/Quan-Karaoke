@@ -1,7 +1,9 @@
 package com.anh10.karaoke;
 
 import com.anh10.karaoke.config.DataSeeder;
+import com.anh10.karaoke.entity.PhienPhong;
 import com.anh10.karaoke.entity.PhieuGoiDichVu;
+import com.anh10.karaoke.repository.PhienPhongRepository;
 import com.anh10.karaoke.repository.PhieuGoiDichVuRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -34,11 +38,25 @@ class BillingCalculationTest {
     @Autowired
     private PhieuGoiDichVuRepository phieuGoiDichVuRepository;
 
+    @Autowired
+    private PhienPhongRepository phienPhongRepository;
+
     private final Pattern tokenPattern = Pattern.compile("\"token\":\"([^\"]+)\"");
+
+    private void datLaiPhienP05(LocalTime gioVao, LocalTime gioRaDuKien) {
+        phienPhongRepository.findByMaPhienCodeIgnoreCase("P05-8421").ifPresent(p -> {
+            p.setDangMo(true);
+            p.setNgayVao(LocalDate.now());
+            p.setGioVao(gioVao);
+            p.setGioRaDuKien(gioRaDuKien);
+            phienPhongRepository.save(p);
+        });
+    }
 
     @BeforeEach
     void setUp() {
         dataSeeder.seed();
+        datLaiPhienP05(LocalTime.of(18, 30), LocalTime.of(21, 0));
         // Đơn DV-0008 của P05 phải ở trạng thái Chờ xác nhận để hóa đơn chuẩn chỉ gồm DV-0004 (125.000đ)
         phieuGoiDichVuRepository.findById("DV-0008").ifPresent(p -> {
             if (!"Chờ xác nhận".equals(p.getTrangThai())) {
@@ -91,13 +109,13 @@ class BillingCalculationTest {
     }
 
     @Test
-    void lamTronPhutTheoTs01Tu18h00Den19h20Ra1p5Gio() throws Exception {
+    void lamTronPhutTheoTs01Tu18h30Den19h50Ra1p5Gio() throws Exception {
         String token = login("nhanvien", "INTERNAL");
 
         mockMvc.perform(post("/api/nhan-vien/thanh-toan/tam-tinh")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(body("P05", "18:00", "19:20", "GIO_THUONG", "KM00")))
+                        .content(body("P05", "18:30", "19:50", "GIO_THUONG", "KM00")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.soGioLamTron").value(1.5))
                 .andExpect(jsonPath("$.donGiaGioApDung").value(150000))
@@ -107,16 +125,78 @@ class BillingCalculationTest {
     @Test
     void caQuaNuaDem23h00Den00h30TinhDung1p5Gio() throws Exception {
         String token = login("nhanvien", "INTERNAL");
+        datLaiPhienP05(LocalTime.of(23, 0), LocalTime.of(1, 0));
+        try {
+            mockMvc.perform(get("/api/nhan-vien/thanh-toan/phong-dang-hat")
+                            .header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk());
+            mockMvc.perform(post("/api/nhan-vien/thanh-toan/tam-tinh")
+                            .header("Authorization", "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body("P05", "23:00", "00:30", "GIO_THUONG", "KM00")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.gioVao").value("23:00"))
+                    .andExpect(jsonPath("$.gioRa").value("00:30"))
+                    .andExpect(jsonPath("$.soGioLamTron").value(1.5))
+                    .andExpect(jsonPath("$.tienGioHat").value(225000));
+        } finally {
+            datLaiPhienP05(LocalTime.of(18, 30), LocalTime.of(21, 0));
+        }
+    }
+
+    @Test
+    void gioRaDungMoc60PhutHopLeVaVuotBiChan400() throws Exception {
+        String token = login("nhanvien", "INTERNAL");
 
         mockMvc.perform(post("/api/nhan-vien/thanh-toan/tam-tinh")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(body("P05", "23:00", "00:30", "GIO_THUONG", "KM00")))
+                        .content(body("P05", "18:30", "22:00", "GIO_THUONG", "KM00")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.gioVao").value("23:00"))
-                .andExpect(jsonPath("$.gioRa").value("00:30"))
-                .andExpect(jsonPath("$.soGioLamTron").value(1.5))
-                .andExpect(jsonPath("$.tienGioHat").value(225000));
+                .andExpect(jsonPath("$.gioRa").value("22:00"))
+                .andExpect(jsonPath("$.gioRaToiDa").value("22:00"));
+
+        mockMvc.perform(post("/api/nhan-vien/thanh-toan/tam-tinh")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("P05", "18:30", "22:01", "GIO_THUONG", "KM00")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("vượt quá mức tối đa")));
+    }
+
+    @Test
+    void suaGioVaoKhiTinhTienBiChan400() throws Exception {
+        String token = login("nhanvien", "INTERNAL");
+
+        mockMvc.perform(post("/api/nhan-vien/thanh-toan/tam-tinh")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("P05", "18:00", "19:50", "GIO_THUONG", "KM00")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("không được chỉnh sửa")));
+    }
+
+    @Test
+    void phienVangLaiQuaDemGioRaToiDa02h00() throws Exception {
+        String token = login("nhanvien", "INTERNAL");
+        datLaiPhienP05(LocalTime.of(23, 0), LocalTime.of(1, 0));
+        try {
+            mockMvc.perform(post("/api/nhan-vien/thanh-toan/tam-tinh")
+                            .header("Authorization", "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body("P05", "23:00", "02:00", "GIO_THUONG", "KM00")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.gioRaToiDa").value("02:00"));
+
+            mockMvc.perform(post("/api/nhan-vien/thanh-toan/tam-tinh")
+                            .header("Authorization", "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body("P05", "23:00", "02:01", "GIO_THUONG", "KM00")))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("vượt quá mức tối đa")));
+        } finally {
+            datLaiPhienP05(LocalTime.of(18, 30), LocalTime.of(21, 0));
+        }
     }
 
     @Test

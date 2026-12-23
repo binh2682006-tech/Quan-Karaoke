@@ -5,6 +5,10 @@ import com.anh10.karaoke.dto.ThongBaoDto;
 import com.anh10.karaoke.entity.TaiKhoan;
 import com.anh10.karaoke.entity.ThongBao;
 import com.anh10.karaoke.exception.ApiException;
+import com.anh10.karaoke.repository.KhieuNaiRepository;
+import com.anh10.karaoke.repository.PhieuDatPhongRepository;
+import com.anh10.karaoke.repository.PhieuGoiDichVuRepository;
+import com.anh10.karaoke.repository.PhieuNhapHangRepository;
 import com.anh10.karaoke.repository.TaiKhoanRepository;
 import com.anh10.karaoke.repository.ThongBaoRepository;
 import org.springframework.http.HttpStatus;
@@ -31,25 +35,40 @@ public class ThongBaoService {
     public static final String YC_NHAP_KHO = "YC_NHAP_KHO";
     public static final String KQ_NHAP_KHO = "KQ_NHAP_KHO";
     public static final String KQ_GOI_DICH_VU = "KQ_GOI_DICH_VU";
-
-    /** Ánh xạ loại sự kiện -> khóa badge hiển thị trên Sidebar. */
-    private static final Map<String, String> BADGE_KEY_BY_EVENT = new LinkedHashMap<>();
-
-    static {
-        BADGE_KEY_BY_EVENT.put("pendingBookings", DAT_PHONG_MOI);
-        BADGE_KEY_BY_EVENT.put("pendingOrders", GOI_MON_MOI);
-        BADGE_KEY_BY_EVENT.put("pendingComplaints", KHIEU_NAI_MOI);
-        BADGE_KEY_BY_EVENT.put("pendingImports", YC_NHAP_KHO);
-    }
+    public static final String PHONG_DANG_HAT = "PHONG_DANG_HAT";
+    public static final String KET_THUC_PHONG = "KET_THUC_PHONG";
 
     private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
     private final ThongBaoRepository thongBaoRepository;
     private final TaiKhoanRepository taiKhoanRepository;
+    private final PhieuDatPhongRepository phieuDatPhongRepository;
+    private final PhieuGoiDichVuRepository phieuGoiDichVuRepository;
+    private final KhieuNaiRepository khieuNaiRepository;
+    private final PhieuNhapHangRepository phieuNhapHangRepository;
 
-    public ThongBaoService(ThongBaoRepository thongBaoRepository, TaiKhoanRepository taiKhoanRepository) {
+    public ThongBaoService(ThongBaoRepository thongBaoRepository,
+                           TaiKhoanRepository taiKhoanRepository,
+                           PhieuDatPhongRepository phieuDatPhongRepository,
+                           PhieuGoiDichVuRepository phieuGoiDichVuRepository,
+                           KhieuNaiRepository khieuNaiRepository,
+                           PhieuNhapHangRepository phieuNhapHangRepository) {
         this.thongBaoRepository = thongBaoRepository;
         this.taiKhoanRepository = taiKhoanRepository;
+        this.phieuDatPhongRepository = phieuDatPhongRepository;
+        this.phieuGoiDichVuRepository = phieuGoiDichVuRepository;
+        this.khieuNaiRepository = khieuNaiRepository;
+        this.phieuNhapHangRepository = phieuNhapHangRepository;
+    }
+
+    /** Gửi thông báo tới tài khoản gắn với hồ sơ khách hàng (nếu có). */
+    @Transactional
+    public void guiChoKhachHang(String maKH, String loaiSuKien, String noiDung, String maThamChieu) {
+        if (maKH == null || maKH.isBlank()) {
+            return;
+        }
+        taiKhoanRepository.findByKhachHang_MaKH(maKH)
+                .ifPresent(tk -> luu(tk, loaiSuKien, noiDung, maThamChieu));
     }
 
     @Transactional
@@ -124,15 +143,34 @@ public class ThongBaoService {
         return thongBaoRepository.danhDauDaDocTheoThamChieu(loaiSuKien, maThamChieu);
     }
 
+    /**
+     * Gói đồng bộ cho HTTP Polling 4 giây:
+     * - unreadCount: số thông báo chưa đọc của tài khoản (dùng cho chuông).
+     * - badges: đếm trực tiếp từ 4 bảng nghiệp vụ (nguồn sự thật của chấm đỏ Sidebar),
+     *   không phụ thuộc trạng thái đã đọc của thông báo.
+     */
+    @Transactional(readOnly = true)
     public ThongBaoDto.DongBoDto layGoiDongBo(AuthResponse currentUser) {
         String maTK = requireTaiKhoan(currentUser);
         long unreadCount = thongBaoRepository.countByTaiKhoanNhan_MaTaiKhoanAndDaDocFalse(maTK);
 
         Map<String, Long> badges = new LinkedHashMap<>();
-        for (Map.Entry<String, String> entry : BADGE_KEY_BY_EVENT.entrySet()) {
-            long count = thongBaoRepository
-                    .countByTaiKhoanNhan_MaTaiKhoanAndDaDocFalseAndLoaiSuKien(maTK, entry.getValue());
-            badges.put(entry.getKey(), count);
+        boolean noiBo = currentUser != null
+                && ("NHAN_VIEN".equals(currentUser.getRole()) || "QUAN_LY".equals(currentUser.getRole()));
+        if (noiBo) {
+            badges.put("pendingBookings",
+                    phieuDatPhongRepository.countByTrangThai("Chờ xác nhận"));
+            badges.put("pendingOrders",
+                    phieuGoiDichVuRepository.countByTrangThai("Chờ xác nhận"));
+            badges.put("pendingComplaints",
+                    khieuNaiRepository.countByTrangThai(KhieuNaiService.CHO_XU_LY));
+            badges.put("pendingImports",
+                    phieuNhapHangRepository.countByTrangThai("Chờ duyệt"));
+        } else {
+            badges.put("pendingBookings", 0L);
+            badges.put("pendingOrders", 0L);
+            badges.put("pendingComplaints", 0L);
+            badges.put("pendingImports", 0L);
         }
 
         LocalDateTime last = thongBaoRepository.timThoiGianMoiNhat(maTK);

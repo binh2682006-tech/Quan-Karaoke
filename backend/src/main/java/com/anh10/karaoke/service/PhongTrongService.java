@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -63,8 +62,9 @@ public class PhongTrongService {
         if (gioBatDau == null || gioKetThuc == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Vui lòng chọn giờ nhận phòng và giờ kết thúc.");
         }
-        if (!gioKetThuc.isAfter(gioBatDau)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Giờ kết thúc phải sau giờ nhận phòng.");
+        if (!KhungGioUtil.hopLe(gioBatDau, gioKetThuc)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Khung giờ không hợp lệ: giờ kết thúc phải sau giờ nhận phòng (ca qua đêm tối đa 12 giờ).");
         }
         if (soNguoi == null || soNguoi <= 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Số người phải lớn hơn 0.");
@@ -131,9 +131,7 @@ public class PhongTrongService {
         if (phong.getSucChua() == null || phong.getSucChua() < soNguoi) {
             return "Không đủ sức chứa (tối đa " + phong.getSucChua() + " người)";
         }
-        long xungDot = phieuDatPhongRepository.demXungDot(
-                phong.getMaPhong(), ngayHat, gioBatDau, gioKetThuc);
-        if (xungDot > 0) {
+        if (!timXungDot(phong.getMaPhong(), ngayHat, gioBatDau, gioKetThuc).isEmpty()) {
             return "Đã có phiếu đặt trong khung giờ này";
         }
         // Phiên hát đang mở chỉ ảnh hưởng ngày hôm nay: chặn nếu khung giờ cắt [GioVao, GioRaDuKien)
@@ -141,11 +139,7 @@ public class PhongTrongService {
             PhienPhong phien = phienPhongRepository
                     .findByPhongHat_MaPhongAndDangMoTrue(phong.getMaPhong()).orElse(null);
             if (phien != null) {
-                LocalTime phienVao = phien.getGioVao();
-                LocalTime phienRa = phien.getGioRaDuKien();
-                boolean catKhungGio = phienVao == null || phienRa == null
-                        || (gioBatDau.isBefore(phienRa) && phienVao.isBefore(gioKetThuc));
-                if (catKhungGio) {
+                if (phienCatKhungGio(phien, gioBatDau, gioKetThuc)) {
                     return "Phòng đang có khách hát";
                 }
             } else if (TRANG_THAI_DANG_HAT.equals(phong.getTrangThai())) {
@@ -153,6 +147,35 @@ public class PhongTrongService {
             }
         }
         return null;
+    }
+
+    /**
+     * Danh sách phiếu đặt của phòng trùng khung giờ [gioBatDau, gioKetThuc) ngày ngayHat.
+     * Hỗ trợ cả khung giờ qua nửa đêm bằng cách so sánh khoảng phút tuyệt đối.
+     */
+    public List<PhieuDatPhong> timXungDot(String maPhong, LocalDate ngayHat,
+                                          LocalTime gioBatDau, LocalTime gioKetThuc) {
+        if (maPhong == null || ngayHat == null || gioBatDau == null || gioKetThuc == null) {
+            return List.of();
+        }
+        return phieuDatPhongRepository
+                .timPhieuTrongKhoangNgay(maPhong, ngayHat.minusDays(1), ngayHat.plusDays(1))
+                .stream()
+                .filter(b -> KhungGioUtil.giaoNhau(ngayHat, gioBatDau, gioKetThuc,
+                        b.getNgayHat(), b.getGioBatDau(), b.getGioKetThuc()))
+                .toList();
+    }
+
+    /** Phiên đang mở có cắt khung giờ [gioBatDau, gioKetThuc) không (hỗ trợ phiên qua nửa đêm). */
+    public boolean phienCatKhungGio(PhienPhong phien, LocalTime gioBatDau, LocalTime gioKetThuc) {
+        if (phien.getGioVao() == null || phien.getGioRaDuKien() == null) {
+            return true;
+        }
+        long phutVaoPhien = KhungGioUtil.phut(phien.getGioVao());
+        long phutRaPhien = KhungGioUtil.phutKetThuc(phien.getGioVao(), phien.getGioRaDuKien());
+        long phutBatDau = KhungGioUtil.phut(gioBatDau);
+        long phutKetThuc = KhungGioUtil.phutKetThuc(gioBatDau, gioKetThuc);
+        return phutBatDau < phutRaPhien && phutVaoPhien < phutKetThuc;
     }
 
     /**
@@ -169,8 +192,9 @@ public class PhongTrongService {
         if (gioBatDau == null || gioKetThuc == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Vui lòng chọn giờ nhận phòng và giờ kết thúc.");
         }
-        if (!gioKetThuc.isAfter(gioBatDau)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Giờ kết thúc phải sau giờ nhận phòng.");
+        if (!KhungGioUtil.hopLe(gioBatDau, gioKetThuc)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Khung giờ không hợp lệ: giờ kết thúc phải sau giờ nhận phòng (ca qua đêm tối đa 12 giờ).");
         }
         int soKhach = (soNguoi == null || soNguoi <= 0) ? 1 : soNguoi;
         boolean laHomNay = ngayHat.equals(LocalDate.now());
@@ -197,13 +221,10 @@ public class PhongTrongService {
                 PhienPhong phien = phienPhongRepository
                         .findByPhongHat_MaPhongAndDangMoTrue(phong.getMaPhong()).orElse(null);
                 if (phien != null) {
-                    LocalTime phienVao = phien.getGioVao();
-                    LocalTime phienRa = phien.getGioRaDuKien();
-                    boolean catKhungGio = phienVao == null || phienRa == null
-                            || (gioBatDau.isBefore(phienRa) && phienVao.isBefore(gioKetThuc));
-                    if (catKhungGio) {
-                        String khoangGio = (phienVao == null ? "--:--" : phienVao.format(GIO_FORMAT))
-                                + " - " + (phienRa == null ? "..." : phienRa.format(GIO_FORMAT));
+                    if (phienCatKhungGio(phien, gioBatDau, gioKetThuc)) {
+                        String khoangGio = phien.getGioVao() == null || phien.getGioRaDuKien() == null
+                                ? "--:-- - ..."
+                                : KhungGioUtil.fmtKhoangGio(phien.getGioVao(), phien.getGioRaDuKien());
                         String tenKhach = phien.getTenKhach() == null ? "Khách" : phien.getTenKhach();
                         ketQua.add(new RoomSlotStatusDto(phong.getMaPhong(), phong.getTenPhong(), tenLoai,
                                 sucChua, phong.getGiaTheoGio(), false, RoomSlotStatusDto.MAU_SINGING,
@@ -219,12 +240,11 @@ public class PhongTrongService {
             }
 
             // 3. Trùng lịch đặt (RB07)
-            List<PhieuDatPhong> xungDot = phieuDatPhongRepository.timXungDot(
-                    phong.getMaPhong(), ngayHat, gioBatDau, gioKetThuc);
+            List<PhieuDatPhong> xungDot = timXungDot(phong.getMaPhong(), ngayHat, gioBatDau, gioKetThuc);
             if (!xungDot.isEmpty()) {
                 PhieuDatPhong b = xungDot.get(0);
                 String trangThaiNhan = "Chờ xác nhận".equals(b.getTrangThai()) ? "Chờ duyệt" : "Đã đặt";
-                String khoangGio = b.getGioBatDau().format(GIO_FORMAT) + "-" + b.getGioKetThuc().format(GIO_FORMAT);
+                String khoangGio = KhungGioUtil.fmtKhoangGio(b.getGioBatDau(), b.getGioKetThuc());
                 String tenKhach = b.getKhachHang() == null ? "" : b.getKhachHang().getHoTen();
                 ketQua.add(new RoomSlotStatusDto(phong.getMaPhong(), phong.getTenPhong(), tenLoai,
                         sucChua, phong.getGiaTheoGio(), false, RoomSlotStatusDto.MAU_CONFLICT,
@@ -262,7 +282,7 @@ public class PhongTrongService {
 
     /** Làm tròn thời lượng lên mốc phút trong tham số TS01 (mặc định 15 phút). */
     public BigDecimal tinhThoiLuongGio(LocalTime gioBatDau, LocalTime gioKetThuc) {
-        long phut = Duration.between(gioBatDau, gioKetThuc).toMinutes();
+        long phut = KhungGioUtil.thoiLuongPhut(gioBatDau, gioKetThuc);
         int buocPhut = 15;
         try {
             int ts = thamSoService.getInt("TS01");

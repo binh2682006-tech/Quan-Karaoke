@@ -31,6 +31,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
@@ -47,6 +48,7 @@ import java.util.Locale;
 import java.util.Map;
 
 @Service
+@Transactional(readOnly = true)
 public class BaoCaoThongKeService {
 
     private final HoaDonRepository hoaDonRepository;

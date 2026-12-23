@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import CustomerLayout from '../../components/layout/CustomerLayout.jsx'
+import Time24Select from '../../components/booking/Time24Select.jsx'
 import { getTraCuu } from '../../api/publicApi.js'
 import { kiemTraPhongTrong, guiYeuCauDatPhong } from '../../api/datPhongApi.js'
+import { khungGioHopLe, laQuaDem, fmtKhungGio } from '../../utils/khungGio.js'
+import { Search, CheckCircle2, AlertCircle, XCircle } from 'lucide-react'
 
 function todayStr() {
   const d = new Date()
@@ -70,12 +73,6 @@ export default function CustomerBookingPage() {
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
-  function toMinutes(t) {
-    if (!t || !t.includes(':')) return 0
-    const [h, m] = t.split(':').map(Number)
-    return h * 60 + m
-  }
-
   async function handleSearch() {
     setAlert(null)
     setResult(null)
@@ -90,8 +87,11 @@ export default function CustomerBookingPage() {
       setAlert({ type: 'danger', text: 'Số người phải lớn hơn 0.' })
       return
     }
-    if (toMinutes(form.gioKetThuc) <= toMinutes(form.gioBatDau)) {
-      setAlert({ type: 'danger', text: 'Giờ kết thúc phải sau giờ nhận phòng.' })
+    if (!khungGioHopLe(form.gioBatDau, form.gioKetThuc)) {
+      setAlert({
+        type: 'danger',
+        text: 'Khung giờ không hợp lệ: giờ kết thúc phải sau giờ nhận phòng (ca qua đêm tối đa 12 giờ).',
+      })
       return
     }
 
@@ -107,7 +107,7 @@ export default function CustomerBookingPage() {
       if (!data.danhSachPhongTrong || data.danhSachPhongTrong.length === 0) {
         setAlert({
           type: 'danger',
-          text: `Hiện không còn phòng loại ${form.loaiPhong} phù hợp cho ${soNguoi} người trong khung giờ ${form.gioBatDau} - ${form.gioKetThuc}. Bạn vui lòng chọn loại phòng hoặc khung giờ khác.`,
+          text: `Hiện không còn phòng loại ${form.loaiPhong} phù hợp cho ${soNguoi} người trong khung giờ ${fmtKhungGio(form.gioBatDau, form.gioKetThuc)}. Bạn vui lòng chọn loại phòng hoặc khung giờ khác.`,
         })
         return
       }
@@ -142,7 +142,7 @@ export default function CustomerBookingPage() {
       setGhiChu('')
       setAlert({
         type: 'success',
-        text: `Đã gửi yêu cầu đặt phòng ${data.maPhieuDat} (${data.maPhong}, ${form.gioBatDau} - ${form.gioKetThuc}). Phiếu đang ở trạng thái ${data.trangThai} — nhân viên sẽ xác nhận sớm nhất!`,
+        text: `Đã gửi yêu cầu đặt phòng ${data.maPhieuDat} (${data.maPhong}, ${fmtKhungGio(form.gioBatDau, form.gioKetThuc)}). Phiếu đang ở trạng thái ${data.trangThai} — nhân viên sẽ xác nhận sớm nhất!`,
         link: true,
       })
     } catch (err) {
@@ -169,7 +169,7 @@ export default function CustomerBookingPage() {
 
         {alert && (
           <div className={`alert alert-${alert.type}`}>
-            <span>{alert.type === 'success' ? '🎉' : alert.type === 'warning' ? '⚠️' : '❌'}</span>
+            {alert.type === 'success' ? <CheckCircle2 size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} /> : <AlertCircle size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />}
             <div>
               {alert.text}
               {alert.link && (
@@ -209,27 +209,32 @@ export default function CustomerBookingPage() {
             />
           </div>
           <div className="form-group">
-            <label>Giờ nhận phòng <span className="req">*</span></label>
-            <input
-              type="time"
+            <label>Giờ nhận phòng (24h) <span className="req">*</span></label>
+            <Time24Select
+              ariaLabel="Giờ nhận phòng"
               value={form.gioBatDau}
-              onChange={(e) => updateField('gioBatDau', e.target.value)}
+              onChange={(value) => updateField('gioBatDau', value)}
             />
           </div>
           <div className="form-group">
-            <label>Giờ kết thúc dự kiến <span className="req">*</span></label>
-            <input
-              type="time"
+            <label>Giờ kết thúc dự kiến (24h) <span className="req">*</span></label>
+            <Time24Select
+              ariaLabel="Giờ kết thúc dự kiến"
               value={form.gioKetThuc}
-              onChange={(e) => updateField('gioKetThuc', e.target.value)}
+              onChange={(value) => updateField('gioKetThuc', value)}
             />
           </div>
           <div className="form-group" style={{ justifyContent: 'flex-end' }}>
             <button type="button" className="btn btn-primary" onClick={handleSearch} disabled={searching}>
-              {searching ? 'Đang tìm...' : '🔍 Tìm phòng trống'}
+              {searching ? 'Đang tìm...' : 'Tìm phòng trống'}
             </button>
           </div>
         </div>
+        {laQuaDem(form.gioBatDau, form.gioKetThuc) && khungGioHopLe(form.gioBatDau, form.gioKetThuc) && (
+          <div className="text-muted" style={{ fontSize: 13, marginTop: 10 }}>
+            Khung giờ qua nửa đêm (+1 ngày) • tối đa 12 giờ/phiên
+          </div>
+        )}
       </div>
 
       {result && (
@@ -283,7 +288,7 @@ export default function CustomerBookingPage() {
                 </div>
                 <div className="detail-kv">
                   <span className="text-muted">Khung giờ</span>
-                  <strong>{form.ngayHat} ({form.gioBatDau} - {form.gioKetThuc})</strong>
+                  <strong>{form.ngayHat} ({fmtKhungGio(form.gioBatDau, form.gioKetThuc)})</strong>
                 </div>
                 <div className="detail-kv">
                   <span className="text-muted">Thời lượng</span>
@@ -320,7 +325,7 @@ export default function CustomerBookingPage() {
                 onClick={handleSubmit}
                 disabled={submitting || !pickedRoom}
               >
-                {submitting ? 'Đang gửi...' : '✅ Gửi yêu cầu đặt phòng'}
+                {submitting ? 'Đang gửi...' : 'Gửi yêu cầu đặt phòng'}
               </button>
             </div>
           </div>

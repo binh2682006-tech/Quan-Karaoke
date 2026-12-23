@@ -70,10 +70,10 @@ public class KhachDatPhongService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Bạn cần đăng nhập tài khoản khách hàng để đặt phòng.");
         }
 
-        // RB06: khung giờ hợp lệ
-        if (req.getGioBatDau() == null || req.getGioKetThuc() == null
-                || !req.getGioKetThuc().isAfter(req.getGioBatDau())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Giờ kết thúc phải sau giờ nhận phòng.");
+        // RB06: khung giờ hợp lệ (hỗ trợ khung giờ qua nửa đêm, tối đa 12 giờ)
+        if (!KhungGioUtil.hopLe(req.getGioBatDau(), req.getGioKetThuc())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Khung giờ không hợp lệ: giờ kết thúc phải sau giờ nhận phòng (ca qua đêm tối đa 12 giờ).");
         }
         if (req.getSoNguoi() == null || req.getSoNguoi() <= 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Số người phải lớn hơn 0.");

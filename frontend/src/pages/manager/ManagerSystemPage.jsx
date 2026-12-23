@@ -72,7 +72,7 @@ export default function ManagerSystemPage() {
 
   return (
     <InternalLayout title="Quản lý tài khoản" subtitle="Tài khoản nhân sự, khóa phiên tức thì, tham số động TS01–TS10 & nhật ký kiểm toán" allowedRoles={['QUAN_LY']}>
-      {msg && <div className={`alert ${msg.type === 'error' ? 'alert-error' : 'alert-success'}`} style={{ marginBottom: 16 }}>{msg.text}</div>}
+      {msg && <div className={`alert ${msg.type === 'error' ? 'alert-danger' : 'alert-success'}`} style={{ marginBottom: 16 }}>{msg.text}</div>}
 
       <div className="page-tabs" style={{ marginBottom: 18 }}>
         <button type="button" className={`tab-btn ${tab === 'ACCOUNTS' ? 'active' : ''}`} onClick={() => setTab('ACCOUNTS')}>Tài khoản hệ thống ({accounts.length})</button>

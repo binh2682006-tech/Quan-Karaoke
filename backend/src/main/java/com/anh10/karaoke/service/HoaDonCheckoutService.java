@@ -13,6 +13,7 @@ import com.anh10.karaoke.entity.HoaDon;
 import com.anh10.karaoke.entity.KhachHang;
 import com.anh10.karaoke.entity.NhanVien;
 import com.anh10.karaoke.entity.PhienPhong;
+import com.anh10.karaoke.entity.PhieuDatPhong;
 import com.anh10.karaoke.entity.PhieuGoiDichVu;
 import com.anh10.karaoke.entity.PhongHat;
 import com.anh10.karaoke.entity.ThanhToan;
@@ -26,6 +27,7 @@ import com.anh10.karaoke.repository.MasterRepositories.PhongHatRepository;
 import com.anh10.karaoke.repository.MasterRepositories.UuDaiRepository;
 import com.anh10.karaoke.repository.NhanVienRepository;
 import com.anh10.karaoke.repository.PhienPhongRepository;
+import com.anh10.karaoke.repository.PhieuDatPhongRepository;
 import com.anh10.karaoke.repository.PhieuGoiDichVuRepository;
 import com.anh10.karaoke.repository.ThanhToanRepository;
 import com.lowagie.text.Document;
@@ -55,7 +57,7 @@ import java.util.Locale;
 
 /**
  * Service chốt thanh toán MH09 (Phần 16): kiểm tra khiếu nại treo, lưu HOADON / CHITIETHOADON / THANHTOAN,
- * tích điểm & nâng hạng thành viên theo TS07/TS08/TS09, đóng phiên phòng, giải phóng phòng về Trống
+ * tích điểm & nâng hạng thành viên theo TS07/TS08/TS09, đóng phiên phòng, chuyển phòng sang Đang dọn
  * và xuất PDF hóa đơn bằng OpenPDF.
  */
 @Service
@@ -63,8 +65,12 @@ public class HoaDonCheckoutService {
 
     public static final String DA_THANH_TOAN = "Đã thanh toán";
     public static final String DA_GIAO = "Đã giao";
-    public static final String TRONG = "Trống";
+    public static final String DA_HUY = "Đã hủy";
+    public static final String DANG_DON = "Đang dọn";
+    public static final String DA_NHAN_PHONG = "Đã nhận phòng";
+    public static final String DA_TRA_PHONG = "Đã trả phòng";
     public static final String HOAT_DONG = "Hoạt động";
+    private static final String GHI_CHU_TU_DONG_HUY = "Tự động hủy do phòng đã thanh toán kết thúc phiên";
     public static final String PTTT_TIEN_MAT = "Tiền mặt";
     public static final String PTTT_CHUYEN_KHOAN = "Chuyển khoản/QR";
     private static final int MA_HD_MAX = 9999;
@@ -74,6 +80,7 @@ public class HoaDonCheckoutService {
     private final BillingCalculationService billingCalculationService;
     private final PhongHatRepository phongHatRepository;
     private final PhienPhongRepository phienPhongRepository;
+    private final PhieuDatPhongRepository phieuDatPhongRepository;
     private final PhieuGoiDichVuRepository phieuGoiDichVuRepository;
     private final HoaDonRepository hoaDonRepository;
     private final ChiTietHoaDonRepository chiTietHoaDonRepository;
@@ -84,10 +91,12 @@ public class HoaDonCheckoutService {
     private final KhieuNaiRepository khieuNaiRepository;
     private final ThamSoService thamSoService;
     private final NhatKyService nhatKyService;
+    private final ThongBaoService thongBaoService;
 
     public HoaDonCheckoutService(BillingCalculationService billingCalculationService,
                                  PhongHatRepository phongHatRepository,
                                  PhienPhongRepository phienPhongRepository,
+                                 PhieuDatPhongRepository phieuDatPhongRepository,
                                  PhieuGoiDichVuRepository phieuGoiDichVuRepository,
                                  HoaDonRepository hoaDonRepository,
                                  ChiTietHoaDonRepository chiTietHoaDonRepository,
@@ -97,10 +106,12 @@ public class HoaDonCheckoutService {
                                  NhanVienRepository nhanVienRepository,
                                  KhieuNaiRepository khieuNaiRepository,
                                  ThamSoService thamSoService,
-                                 NhatKyService nhatKyService) {
+                                 NhatKyService nhatKyService,
+                                 ThongBaoService thongBaoService) {
         this.billingCalculationService = billingCalculationService;
         this.phongHatRepository = phongHatRepository;
         this.phienPhongRepository = phienPhongRepository;
+        this.phieuDatPhongRepository = phieuDatPhongRepository;
         this.phieuGoiDichVuRepository = phieuGoiDichVuRepository;
         this.hoaDonRepository = hoaDonRepository;
         this.chiTietHoaDonRepository = chiTietHoaDonRepository;
@@ -111,6 +122,7 @@ public class HoaDonCheckoutService {
         this.khieuNaiRepository = khieuNaiRepository;
         this.thamSoService = thamSoService;
         this.nhatKyService = nhatKyService;
+        this.thongBaoService = thongBaoService;
     }
 
     /** Chốt thu tiền & lập hóa đơn cho phòng đang hát. */
@@ -217,12 +229,29 @@ public class HoaDonCheckoutService {
         thanhToan.setTrangThai("Thành công");
         thanhToanRepository.save(thanhToan);
 
-        // 4. Chốt các phiếu gọi món Đã giao của phiên sang Đã thanh toán
+        // 4. Chốt phiếu gọi món của phiên: Đã giao -> Đã thanh toán; phiếu còn chưa giao -> tự động Đã hủy
+        int soPhieuTuDongHuy = 0;
         for (PhieuGoiDichVu p : phieuGoiDichVuRepository
                 .findByPhienPhong_MaPhienPhongOrderByThoiGianGoiDesc(phien.getMaPhienPhong())) {
-            if (DA_GIAO.equals(p.getTrangThai())) {
+            String trangThaiPhieuCu = p.getTrangThai();
+            if (DA_GIAO.equals(trangThaiPhieuCu)) {
                 p.setTrangThai(DA_THANH_TOAN);
                 phieuGoiDichVuRepository.save(p);
+            } else if (!DA_THANH_TOAN.equals(trangThaiPhieuCu) && !DA_HUY.equals(trangThaiPhieuCu)) {
+                p.setTrangThai(DA_HUY);
+                String ghiChuCu = p.getGhiChu();
+                String ghiChuMoi = (ghiChuCu == null || ghiChuCu.isBlank())
+                        ? GHI_CHU_TU_DONG_HUY : ghiChuCu + " | " + GHI_CHU_TU_DONG_HUY;
+                p.setGhiChu(ghiChuMoi.length() > 255 ? ghiChuMoi.substring(0, 255) : ghiChuMoi);
+                phieuGoiDichVuRepository.save(p);
+
+                thongBaoService.danhDauDaDocTheoThamChieu(ThongBaoService.GOI_MON_MOI, p.getMaPhieuGoi());
+                nhatKyService.ghi(currentUser, "TU_DONG_HUY_GOI_DICH_VU", "PHIEUGOIDICHVU",
+                        p.getMaPhieuGoi(),
+                        "Hệ thống tự động hủy phiếu gọi dịch vụ " + p.getMaPhieuGoi()
+                                + " (trạng thái cũ: " + trangThaiPhieuCu + ") do phòng " + maPhong
+                                + " đã thanh toán kết thúc phiên.");
+                soPhieuTuDongHuy++;
             }
         }
 
@@ -248,20 +277,41 @@ public class HoaDonCheckoutService {
             }
         }
 
-        // 6. Đóng phiên phòng & giải phóng phòng về Trống
+        // 6. Đóng phiên phòng, cập nhật phiếu đặt & chuyển phòng sang Đang dọn
         phien.setDangMo(false);
         phienPhongRepository.save(phien);
 
-        phong.setTrangThai(TRONG);
+        PhieuDatPhong phieuDat = phien.getPhieuDatPhong();
+        if (phieuDat != null && DA_NHAN_PHONG.equals(phieuDat.getTrangThai())) {
+            phieuDat.setTrangThai(DA_TRA_PHONG);
+            phieuDatPhongRepository.save(phieuDat);
+        }
+
+        phong.setTrangThai(DANG_DON);
         phong.setCapNhatLuc(LocalDateTime.now());
         phongHatRepository.save(phong);
+
+        // Gửi thông báo kết thúc phiên cho khách hàng (nếu có tài khoản)
+        if (khachHang != null && khachHang.getMaKH() != null) {
+            thongBaoService.guiChoKhachHang(
+                    khachHang.getMaKH(),
+                    ThongBaoService.KET_THUC_PHONG,
+                    "Phiên phòng " + phien.getMaPhienCode() + " (phòng " + maPhong
+                            + ") đã kết thúc. Hóa đơn " + hoaDon.getMaHoaDon()
+                            + " đã thanh toán, tổng " + fmtTien(bill.tongThanhToan())
+                            + ". Cảm ơn quý khách!",
+                    hoaDon.getMaHoaDon());
+        }
 
         // 7. Nhật ký kiểm toán
         nhatKyService.ghi(currentUser, "CHOT_THANH_TOAN", "HOADON", hoaDon.getMaHoaDon(),
                 "Nhân viên " + nhanVien.getMaNV() + " chốt hóa đơn " + hoaDon.getMaHoaDon()
                         + " phòng " + maPhong + " (" + phuongThuc + "), tổng "
                         + bill.tongThanhToan().toPlainString() + "đ, cộng " + bill.diemCongDuKien()
-                        + " điểm, giải phóng phòng về Trống.");
+                        + " điểm, chuyển phòng sang Đang dọn"
+                        + (soPhieuTuDongHuy > 0
+                                ? ", tự động hủy " + soPhieuTuDongHuy + " phiếu dịch vụ chưa giao."
+                                : "."));
 
         return new CheckoutResponse(
                 hoaDon.getMaHoaDon(),

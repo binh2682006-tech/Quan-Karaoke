@@ -1,6 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import InternalLayout from '../../components/layout/InternalLayout.jsx'
 import InteractiveRoomSlotGrid from '../../components/booking/InteractiveRoomSlotGrid.jsx'
+import Time24Select from '../../components/booking/Time24Select.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { capNhatTrangThaiPhong } from '../../api/soDoPhongApi.js'
+import {
+  khungGioHopLe,
+  laQuaDem,
+  fmtKhungGio,
+  khoangNhanPhong,
+  ngayGio,
+  fmtNgayGio,
+  gioCongPhut,
+  buildNewOrderUrl,
+} from '../../utils/khungGio.js'
 import {
   layLuoiTrangThaiPhong,
   traCuuKhachThanhVien,
@@ -12,9 +26,9 @@ import {
 } from '../../api/staffBookingApi.js'
 
 const TABS = [
-  { id: 'tao-phieu', label: '📝 Lập phiếu & Lưới trạng thái phòng' },
-  { id: 'cho-xac-nhan', label: '⏳ Yêu cầu chờ xác nhận' },
-  { id: 'lich-dat', label: '📅 Tất cả phiếu đặt theo Ngày & Giờ' },
+  { id: 'tao-phieu', label: 'Lập phiếu & Lưới trạng thái phòng' },
+  { id: 'cho-xac-nhan', label: 'Yêu cầu chờ xác nhận' },
+  { id: 'lich-dat', label: 'Tất cả phiếu đặt theo Ngày & Giờ' },
 ]
 
 const TRANG_THAI_OPTIONS = ['Chờ xác nhận', 'Đã xác nhận', 'Đã nhận phòng', 'Đã hủy', 'Đã trả phòng']
@@ -36,18 +50,17 @@ function tomorrowStr() {
   return dateStr(d)
 }
 
-function toMinutes(t) {
-  if (!t || !t.includes(':')) return 0
-  const [h, m] = t.split(':').map(Number)
-  return h * 60 + m
-}
-
 function fmtMoney(value) {
   return `${Math.round(Number(value || 0)).toLocaleString('vi-VN')} đ`
 }
 
 function fmtGio(t) {
   return t ? String(t).slice(0, 5) : '--:--'
+}
+
+function nowHhMm() {
+  const d = new Date()
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
 function badgeTrangThai(status) {
@@ -60,16 +73,18 @@ function badgeTrangThai(status) {
 
 function AlertBox({ type, children }) {
   if (!children) return null
-  const icon = type === 'danger' ? '❌' : type === 'warning' ? '⚠️' : type === 'success' ? '✅' : 'ℹ️'
   return (
     <div className={`alert alert-${type}`}>
-      <span>{icon}</span>
       <div>{children}</div>
     </div>
   )
 }
 
 export default function StaffBookingPage() {
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { badges } = useAuth()
+  const pendingBadge = Number(badges?.pendingBookings || 0)
   const [tab, setTab] = useState('tao-phieu')
 
   // Tiêu chí đánh giá lưới phòng
@@ -121,6 +136,9 @@ export default function StaffBookingPage() {
   const [cancelLyDo, setCancelLyDo] = useState('')
   const [cancelling, setCancelling] = useState(false)
 
+  // Nhận phòng nhanh từ phiếu Đã xác nhận
+  const [actingCheckin, setActingCheckin] = useState('')
+
   const aliveRef = useRef(true)
   useEffect(() => {
     aliveRef.current = true
@@ -129,30 +147,51 @@ export default function StaffBookingPage() {
     }
   }, [])
 
+  // Điền sẵn "Tạo đơn mới" khi được điều hướng từ MH06/MH07/MH09
+  useEffect(() => {
+    if (searchParams.get('moi') !== '1') return
+    const maPhong = searchParams.get('maPhong') || ''
+    const ngayHat = searchParams.get('ngayHat') || todayStr()
+    const gioBatDau = searchParams.get('gioBatDau') || ''
+    const gioKetThuc = searchParams.get('gioKetThuc') || ''
+    const sdt = searchParams.get('sdt') || ''
+    setTab('tao-phieu')
+    setTieuChi((prev) => {
+      const next = { ...prev, ngayHat }
+      if (gioBatDau) next.gioBatDau = gioBatDau
+      if (gioKetThuc) next.gioKetThuc = gioKetThuc
+      return next
+    })
+    setSelectedMaPhong(maPhong)
+    if (sdt) setSoDienThoai(sdt)
+    setSelectedAlert(null)
+    setFormAlert({
+      type: 'info',
+      text: 'Đang lập đơn mới. Kiểm tra khung giờ và chọn phòng còn trống trên lưới trước khi lưu.',
+    })
+    setSearchParams({}, { replace: true })
+  }, [searchParams, setSearchParams])
+
   function updateTieuChi(field, value) {
     setTieuChi((prev) => ({ ...prev, [field]: value }))
   }
 
   const criteriaValid =
     tieuChi.ngayHat &&
-    tieuChi.gioBatDau &&
-    tieuChi.gioKetThuc &&
-    toMinutes(tieuChi.gioKetThuc) > toMinutes(tieuChi.gioBatDau) &&
+    khungGioHopLe(tieuChi.gioBatDau, tieuChi.gioKetThuc) &&
     Number(tieuChi.soNguoi) > 0
 
-  const loadGrid = useCallback(async (tc) => {
+  const loadGrid = useCallback(async (tc, silent = false) => {
     if (
       !tc.ngayHat ||
-      !tc.gioBatDau ||
-      !tc.gioKetThuc ||
-      toMinutes(tc.gioKetThuc) <= toMinutes(tc.gioBatDau) ||
+      !khungGioHopLe(tc.gioBatDau, tc.gioKetThuc) ||
       !(Number(tc.soNguoi) > 0)
     ) {
-      setGridError('Khung giờ hoặc số người chưa hợp lệ. Giờ kết thúc phải sau giờ bắt đầu.')
+      setGridError('Khung giờ hoặc số người chưa hợp lệ. Giờ kết thúc phải sau giờ bắt đầu (ca qua đêm tối đa 12 giờ).')
       return
     }
     setGridError(null)
-    setLoadingGrid(true)
+    if (!silent) setLoadingGrid(true)
     try {
       const params = {
         ngayHat: tc.ngayHat,
@@ -174,7 +213,7 @@ export default function StaffBookingPage() {
       if (!aliveRef.current) return
       setGridError(err?.response?.data?.message || 'Không tải được lưới trạng thái phòng.')
     } finally {
-      if (aliveRef.current) setLoadingGrid(false)
+      if (aliveRef.current && !silent) setLoadingGrid(false)
     }
   }, [])
 
@@ -187,8 +226,8 @@ export default function StaffBookingPage() {
     return () => clearTimeout(timer)
   }, [tieuChi, tab, loadGrid])
 
-  const loadPending = useCallback(async () => {
-    setLoadingPending(true)
+  const loadPending = useCallback(async (silent = false) => {
+    if (!silent) setLoadingPending(true)
     try {
       const data = await layDanhSachChoXacNhan()
       if (!aliveRef.current) return
@@ -200,12 +239,12 @@ export default function StaffBookingPage() {
         text: err?.response?.data?.message || 'Không tải được danh sách phiếu chờ xác nhận.',
       })
     } finally {
-      if (aliveRef.current) setLoadingPending(false)
+      if (aliveRef.current && !silent) setLoadingPending(false)
     }
   }, [])
 
-  const loadSchedule = useCallback(async (filter) => {
-    setLoadingSchedule(true)
+  const loadSchedule = useCallback(async (filter, silent = false) => {
+    if (!silent) setLoadingSchedule(true)
     try {
       const params = {}
       if (filter.ngayHat) params.ngayHat = filter.ngayHat
@@ -221,7 +260,7 @@ export default function StaffBookingPage() {
         text: err?.response?.data?.message || 'Không tải được lịch đặt phòng.',
       })
     } finally {
-      if (aliveRef.current) setLoadingSchedule(false)
+      if (aliveRef.current && !silent) setLoadingSchedule(false)
     }
   }, [])
 
@@ -238,6 +277,17 @@ export default function StaffBookingPage() {
       loadSchedule(scheduleFilter)
     }
   }, [tab, scheduleFilter, loadSchedule])
+
+  // Realtime: tự làm mới tab đang mở khi có đặt phòng/gọi món/nhận phòng mới
+  useEffect(() => {
+    function handleRealtime() {
+      if (tab === 'cho-xac-nhan') loadPending(true)
+      else if (tab === 'tao-phieu') loadGrid(tieuChi, true)
+      else if (tab === 'lich-dat') loadSchedule(scheduleFilter, true)
+    }
+    window.addEventListener('realtime:refresh', handleRealtime)
+    return () => window.removeEventListener('realtime:refresh', handleRealtime)
+  }, [tab, tieuChi, scheduleFilter, loadPending, loadGrid, loadSchedule])
 
   // Tự động tra cứu khách thành viên khi nhập đủ 10 số điện thoại
   useEffect(() => {
@@ -361,7 +411,12 @@ export default function StaffBookingPage() {
       if (!aliveRef.current) return
       setPendingAlert({
         type: 'success',
-        text: `Đã xác nhận phiếu ${data.maPhieuDat} (phòng ${data.maPhong}) — nhân viên ${data.maNhanVienXacNhan}. Đã gửi thông báo cho khách.`,
+        text: (
+          <>
+            Đã xác nhận phiếu {data.maPhieuDat} (phòng {data.maPhong}) — nhân viên {data.maNhanVienXacNhan}. Đã gửi thông báo cho khách.{' '}
+            <Link to={`/so-do-phong?room=${encodeURIComponent(data.maPhong || '')}`}>Mở sơ đồ phòng</Link>
+          </>
+        ),
       })
       await loadPending()
     } catch (err) {
@@ -372,6 +427,82 @@ export default function StaffBookingPage() {
       })
     } finally {
       if (aliveRef.current) setActingMaPhieu('')
+    }
+  }
+
+  async function handleNhanPhong(phieu) {
+    if (!phieu?.maPhong) return
+    setScheduleAlert(null)
+    const window = khoangNhanPhong(phieu.ngayHat, phieu.gioBatDau, phieu.gioKetThuc)
+    const bayGio = new Date()
+    bayGio.setSeconds(0, 0)
+    const newOrderLink = (
+      <Link
+        className="btn btn-outline btn-sm"
+        style={{ marginLeft: 8 }}
+        to={buildNewOrderUrl({
+          maPhong: phieu.maPhong,
+          ngayHat: todayStr(),
+          gioBatDau: nowHhMm(),
+          gioKetThuc: gioCongPhut(nowHhMm(), 120),
+          sdt: phieu.soDienThoai,
+        })}
+      >
+        Tạo đơn mới
+      </Link>
+    )
+    if (window && bayGio < window.somNhat) {
+      setScheduleAlert({
+        type: 'danger',
+        text: (
+          <>
+            Chỉ được nhận phòng sớm tối đa 60 phút (từ {fmtNgayGio(window.somNhat)}). Nếu khách muốn bắt đầu sớm hơn, hãy tạo đơn mới.
+            {newOrderLink}
+          </>
+        ),
+      })
+      return
+    }
+    if (window && bayGio > window.muonNhat) {
+      setScheduleAlert({
+        type: 'danger',
+        text: (
+          <>
+            Đã quá giờ nhận phòng của phiếu (kết thúc {fmtNgayGio(window.muonNhat)}). Vui lòng tạo đơn mới.
+            {newOrderLink}
+          </>
+        ),
+      })
+      return
+    }
+    const batDauHen = ngayGio(phieu.ngayHat, phieu.gioBatDau)
+    if (window && batDauHen && bayGio < batDauHen) {
+      const phutSom = Math.round((batDauHen.getTime() - bayGio.getTime()) / 60000)
+      const ok = window.confirm(
+        `Phiếu ${phieu.maPhieuDat} hẹn ${fmtGio(phieu.gioBatDau)} - ${fmtGio(phieu.gioKetThuc)} ngày ${phieu.ngayHat}. Nhận phòng sớm ${phutSom} phút (trong mức cho phép 60 phút). Tiếp tục?`,
+      )
+      if (!ok) return
+    }
+    setActingCheckin(phieu.maPhieuDat)
+    try {
+      await capNhatTrangThaiPhong(phieu.maPhong, {
+        trangThaiMoi: 'Đang hát',
+        maPhieuDat: phieu.maPhieuDat,
+      })
+      if (!aliveRef.current) return
+      setScheduleAlert({
+        type: 'success',
+        text: `Đã nhận phòng ${phieu.maPhong} cho phiếu ${phieu.maPhieuDat}. Phòng chuyển sang Đang hát.`,
+      })
+      await loadSchedule(scheduleFilter)
+    } catch (err) {
+      if (!aliveRef.current) return
+      setScheduleAlert({
+        type: 'danger',
+        text: err?.response?.data?.message || 'Không nhận phòng được. Vui lòng thử lại.',
+      })
+    } finally {
+      if (aliveRef.current) setActingCheckin('')
     }
   }
 
@@ -432,7 +563,7 @@ export default function StaffBookingPage() {
             className={`tab-btn ${tab === t.id ? 'active' : ''}`}
             onClick={() => setTab(t.id)}
           >
-            {t.label}
+            {t.id === 'cho-xac-nhan' ? `Yêu cầu chờ xác nhận (${pendingBadge})` : t.label}
           </button>
         ))}
       </div>
@@ -467,19 +598,19 @@ export default function StaffBookingPage() {
                 />
               </div>
               <div className="form-group">
-                <label>Giờ bắt đầu <span className="req">*</span></label>
-                <input
-                  type="time"
+                <label>Giờ bắt đầu (24h) <span className="req">*</span></label>
+                <Time24Select
+                  ariaLabel="Giờ bắt đầu"
                   value={tieuChi.gioBatDau}
-                  onChange={(e) => updateTieuChi('gioBatDau', e.target.value)}
+                  onChange={(value) => updateTieuChi('gioBatDau', value)}
                 />
               </div>
               <div className="form-group">
-                <label>Giờ kết thúc <span className="req">*</span></label>
-                <input
-                  type="time"
+                <label>Giờ kết thúc (24h) <span className="req">*</span></label>
+                <Time24Select
+                  ariaLabel="Giờ kết thúc"
                   value={tieuChi.gioKetThuc}
-                  onChange={(e) => updateTieuChi('gioKetThuc', e.target.value)}
+                  onChange={(value) => updateTieuChi('gioKetThuc', value)}
                 />
               </div>
               <div className="form-group">
@@ -504,6 +635,12 @@ export default function StaffBookingPage() {
                 </select>
               </div>
             </div>
+
+            {laQuaDem(tieuChi.gioBatDau, tieuChi.gioKetThuc) && khungGioHopLe(tieuChi.gioBatDau, tieuChi.gioKetThuc) && (
+              <div className="text-muted" style={{ fontSize: 13, marginTop: 10 }}>
+                Khung giờ qua nửa đêm (+1 ngày) • tối đa 12 giờ/phiên
+              </div>
+            )}
 
             <AlertBox type="danger">{gridError}</AlertBox>
           </div>
@@ -556,11 +693,18 @@ export default function StaffBookingPage() {
                       <span className="text-muted">Giá giờ</span>
                       <strong>{fmtMoney(selectedRoom.giaTheoGio)} / giờ</strong>
                     </div>
+                    <div className="detail-kv">
+                      <span className="text-muted">Tình trạng khung giờ</span>
+                      <strong>
+                        {selectedRoom.nhanTrangThai}
+                        {selectedRoom.lyDoChiTiet ? ` — ${selectedRoom.lyDoChiTiet}` : ''}
+                      </strong>
+                    </div>
                   </>
                 )}
                 <div className="detail-kv">
                   <span className="text-muted">Khung giờ</span>
-                  <strong>{tieuChi.ngayHat} ({tieuChi.gioBatDau} - {tieuChi.gioKetThuc})</strong>
+                  <strong>{tieuChi.ngayHat} ({fmtKhungGio(tieuChi.gioBatDau, tieuChi.gioKetThuc)})</strong>
                 </div>
               </div>
 
@@ -593,7 +737,6 @@ export default function StaffBookingPage() {
                 )}
                 {member && (
                   <div className="alert alert-info" style={{ marginBottom: 14 }}>
-                    <span>⭐</span>
                     <div>
                       Khách thành viên <strong>{member.maKH}</strong> • Hạng <strong>{member.tenHang}</strong>
                       {Number(member.phanTramUuDai) > 0 && ` (Giảm ${member.phanTramUuDai}%)`}
@@ -638,7 +781,7 @@ export default function StaffBookingPage() {
                   style={{ width: '100%' }}
                   disabled={submitting || !selectedRoom}
                 >
-                  {submitting ? 'Đang lập phiếu...' : '✅ Lập phiếu & Xác nhận ngay'}
+{submitting ? 'Đang lập phiếu...' : 'Lập phiếu & Xác nhận ngay'}
                 </button>
               </form>
             </div>
@@ -700,7 +843,7 @@ export default function StaffBookingPage() {
                       </td>
                       <td>{p.maPhong} — {p.tenPhong}</td>
                       <td>{p.ngayHat}</td>
-                      <td>{fmtGio(p.gioBatDau)} - {fmtGio(p.gioKetThuc)}</td>
+                      <td>{fmtKhungGio(p.gioBatDau, p.gioKetThuc)}</td>
                       <td className="text-right">{p.soNguoi}</td>
                       <td>
                         {p.phongKhaDung ? (
@@ -856,7 +999,7 @@ export default function StaffBookingPage() {
                 <tbody>
                   {schedule.map((p) => (
                     <tr key={p.maPhieuDat}>
-                      <td className="fw-bold">{fmtGio(p.gioBatDau)} - {fmtGio(p.gioKetThuc)}</td>
+                      <td className="fw-bold">{fmtKhungGio(p.gioBatDau, p.gioKetThuc)}</td>
                       <td>{p.ngayHat}</td>
                       <td>
                         <div className="fw-bold">{p.maPhong}</div>
@@ -873,14 +1016,35 @@ export default function StaffBookingPage() {
                       <td>{p.maNhanVienXacNhan || '—'}</td>
                       <td><span className={badgeTrangThai(p.trangThai)}>{p.trangThai}</span></td>
                       <td>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          disabled={!cancelable(p)}
-                          onClick={() => openCancel(p)}
-                        >
-                          Hủy phiếu
-                        </button>
+                        <div className="btn-group">
+                          {p.trangThai === 'Đã xác nhận' && (
+                            <>
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                disabled={actingCheckin === p.maPhieuDat}
+                                onClick={() => handleNhanPhong(p)}
+                              >
+                                {actingCheckin === p.maPhieuDat ? 'Đang mở...' : 'Nhận phòng'}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-sm"
+                                onClick={() => navigate(`/so-do-phong?room=${encodeURIComponent(p.maPhong)}`)}
+                              >
+                                Xem sơ đồ
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            disabled={!cancelable(p)}
+                            onClick={() => openCancel(p)}
+                          >
+                            Hủy phiếu
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -908,7 +1072,7 @@ export default function StaffBookingPage() {
               <div className="detail-kv">
                 <span className="text-muted">Khung giờ</span>
                 <strong>
-                  {cancelTarget.ngayHat} ({fmtGio(cancelTarget.gioBatDau)} - {fmtGio(cancelTarget.gioKetThuc)})
+                  {cancelTarget.ngayHat} ({fmtKhungGio(cancelTarget.gioBatDau, cancelTarget.gioKetThuc)})
                 </strong>
               </div>
               <div className="detail-kv">

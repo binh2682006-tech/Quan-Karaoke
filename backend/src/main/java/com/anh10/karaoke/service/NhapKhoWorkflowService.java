@@ -177,6 +177,7 @@ public class NhapKhoWorkflowService {
         return toResponse(pn, chiTiets);
     }
 
+    @Transactional(readOnly = true)
     public Map<String, Object> layTongQuanNhanVien() {
         int nguongTonThap = thamSoService.getInt("TS10");
         List<ImportSlipResponse> dsPhieu = layDanhSachTatCa();
@@ -201,6 +202,7 @@ public class NhapKhoWorkflowService {
         return res;
     }
 
+    @Transactional(readOnly = true)
     public Map<String, Object> layTongQuanQuanLy() {
         int nguongTonThap = thamSoService.getInt("TS10");
         List<ImportSlipResponse> dsPhieu = layDanhSachTatCa();

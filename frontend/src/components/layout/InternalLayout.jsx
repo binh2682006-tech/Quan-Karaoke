@@ -1,9 +1,29 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth, ROLE_LABELS } from '../../context/AuthContext'
 import NotificationBell from '../common/NotificationBell.jsx'
+import {
+  Mic, Calendar, GlassWater, CreditCard, Package, Scale, ClipboardList,
+  DoorOpen, UtensilsCrossed, Users, BarChart3, LayoutDashboard, ChevronDown, Lock,
+} from 'lucide-react'
+import { useState } from 'react'
+
+const ICON_MAP = {
+  '🎤': Mic,
+  '📅': Calendar,
+  '🍹': GlassWater,
+  '💳': CreditCard,
+  '📦': Package,
+  '⚖️': Scale,
+  '📋': ClipboardList,
+  '🚪': DoorOpen,
+  '🍽️': UtensilsCrossed,
+  '👥': Users,
+  '📊': BarChart3,
+}
 
 export default function InternalLayout({ title, subtitle, allowedRoles, children }) {
   const { user, loading, navGroups, badges, dangXuat, switchDemoRole } = useAuth()
+  const [demoOpen, setDemoOpen] = useState(false)
 
   if (loading) {
     return (
@@ -41,17 +61,17 @@ export default function InternalLayout({ title, subtitle, allowedRoles, children
             <div className="nav-group" key={group.maNhomCN}>
               <div className="nav-group-title">
                 <span>{group.title}</span>
-                <span className="nav-group-badge">{group.badge}</span>
               </div>
               {group.items.map((item) => {
                 const cnt = item.badgeKey ? badges[item.badgeKey] || 0 : 0
+                const Icon = ICON_MAP[item.icon] || LayoutDashboard
                 return (
                   <NavLink
                     key={item.maCN}
                     to={item.duongDanUrl}
                     className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
                   >
-                    <span className="nav-icon">{item.icon}</span>
+                    <span className="nav-icon"><Icon size={16} strokeWidth={1.75} /></span>
                     <span>{item.tenMenu}</span>
                     {cnt > 0 && <span className="nav-count">{cnt}</span>}
                   </NavLink>
@@ -68,11 +88,42 @@ export default function InternalLayout({ title, subtitle, allowedRoles, children
               <div className="user-role">{ROLE_LABELS[user.role] || user.role}</div>
             </div>
           </div>
-          <div className="btn-group">
+          <div className="btn-group" style={{ marginBottom: 8 }}>
             <Link to="/" className="btn btn-outline btn-sm" style={{ flex: 1 }}>Trang khách</Link>
             <button type="button" className="btn btn-outline btn-sm" style={{ flex: 1 }} onClick={handleLogout}>
               Đăng xuất
             </button>
+          </div>
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              style={{ width: '100%', justifyContent: 'space-between' }}
+              onClick={() => setDemoOpen((v) => !v)}
+            >
+              <span>Demo: chuyển vai trò</span>
+              <ChevronDown size={14} strokeWidth={1.75} />
+            </button>
+            {demoOpen && (
+              <div
+                style={{
+                  marginTop: 6,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                }}
+              >
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => switchDemoRole('KHACH_HANG')}>
+                  Khách hàng
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => switchDemoRole('NHAN_VIEN')}>
+                  Nhân viên
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => switchDemoRole('QUAN_LY')}>
+                  Quản lý
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </aside>
@@ -81,30 +132,18 @@ export default function InternalLayout({ title, subtitle, allowedRoles, children
         <header className="topbar">
           <div className="topbar-left">
             <h1>{title}</h1>
-            <div className="page-desc">{subtitle || ''}</div>
           </div>
           <div className="topbar-right">
             <NotificationBell />
-            <select
-              className="quick-switch"
-              title="Chuyển tài khoản làm việc"
-              value=""
-              onChange={(e) => {
-                if (e.target.value) switchDemoRole(e.target.value)
-              }}
-            >
-              <option value="">⇄ Chuyển vai trò</option>
-              <option value="KHACH_HANG">Khách hàng (Cổng đặt phòng)</option>
-              <option value="NHAN_VIEN">Nhân viên (Vận hành)</option>
-              <option value="QUAN_LY">Quản lý (Phê duyệt &amp; QT)</option>
-            </select>
           </div>
         </header>
 
         <main className="content">
           {denied ? (
             <div className="card access-denied">
-              <div style={{ fontSize: 42, marginBottom: 10 }}>🔒</div>
+              <div style={{ marginBottom: 10, color: 'var(--text-dim)' }}>
+                <Lock size={32} strokeWidth={1.75} />
+              </div>
               <h2 style={{ marginBottom: 8 }}>
                 Chức năng không thuộc phạm vi vai trò {ROLE_LABELS[user.role]}
               </h2>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { login, registerCustomer } from '../../api/authApi'
 import { useAuth } from '../../context/AuthContext'
+import { AlertCircle, CheckCircle2, Info, WifiOff } from 'lucide-react'
 
 const TABS = [
   { id: 'cus-login', label: 'Khách hàng' },
@@ -11,10 +12,10 @@ const TABS = [
 
 function Alert({ type, children }) {
   if (!children) return null
-  const icon = type === 'danger' ? '❌' : type === 'warning' ? '⚠️' : type === 'success' ? '✅' : 'ℹ️'
+  const Icon = type === 'danger' ? AlertCircle : type === 'warning' ? AlertCircle : type === 'success' ? CheckCircle2 : Info
   return (
     <div className={`alert alert-${type}`}>
-      <span>{icon}</span>
+      <Icon size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
       <div>{children}</div>
     </div>
   )
@@ -54,6 +55,9 @@ export default function LoginPage() {
   }
 
   function errorMessage(err, fallback) {
+    if (!err?.response) {
+      return 'Không kết nối được máy chủ. Kiểm tra backend đang chạy và cấu hình CORS.'
+    }
     return err?.response?.data?.message || fallback
   }
 
@@ -220,8 +224,8 @@ export default function LoginPage() {
                 {busy ? 'Đang đăng nhập...' : 'Đăng nhập'}
               </button>
 
-              <div className="demo-role-box">
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: '#fff', marginBottom: 8 }}>
+              <div style={{ marginTop: 14 }}>
+                <div style={{ fontSize: 12.5, color: 'var(--text-dim)', marginBottom: 6 }}>
                   Tài khoản khách hàng có sẵn
                 </div>
                 <div className="btn-group">
@@ -312,15 +316,15 @@ export default function LoginPage() {
                 {busy ? 'Đang đăng nhập...' : 'Đăng nhập cổng nội bộ'}
               </button>
 
-              <div className="demo-role-box">
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: '#fff', marginBottom: 8 }}>
+              <div style={{ marginTop: 14 }}>
+                <div style={{ fontSize: 12.5, color: 'var(--text-dim)', marginBottom: 6 }}>
                   Đăng nhập nhanh theo vai trò
                 </div>
                 <div className="btn-group">
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => fillStaff('nhanvien')}>
                     Nhân viên
                   </button>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => fillStaff('quanly')}>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => fillStaff('quanly')}>
                     Quản lý
                   </button>
                 </div>

@@ -73,6 +73,7 @@ public class BookingHoldExpiryScheduler {
             phieu.setTrangThai(NhanVienDatPhongService.TRANG_THAI_DA_HUY);
             phieu.setGhiChu(gopGhiChu(phieu.getGhiChu(), ghiChuMoi));
             phieuDatPhongRepository.save(phieu);
+            thongBaoService.danhDauDaDocTheoThamChieu(ThongBaoService.DAT_PHONG_MOI, phieu.getMaPhieuDat());
             soHuy++;
 
             String maPhong = phieu.getPhongHat() == null ? "" : phieu.getPhongHat().getMaPhong();

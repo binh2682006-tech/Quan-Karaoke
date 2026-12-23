@@ -64,8 +64,13 @@ class KhachDatPhongTest {
     }
 
     private String bookingBody(String maPhong, int soNguoi, String gioBatDau, String gioKetThuc) {
+        return bookingBodyForDate(maPhong, soNguoi, ngayHat, gioBatDau, gioKetThuc);
+    }
+
+    private String bookingBodyForDate(String maPhong, int soNguoi, LocalDate ngay,
+                                      String gioBatDau, String gioKetThuc) {
         return "{\"maPhong\":\"" + maPhong + "\",\"soNguoi\":" + soNguoi
-                + ",\"ngayHat\":\"" + ngayHat + "\""
+                + ",\"ngayHat\":\"" + ngay + "\""
                 + ",\"gioBatDau\":\"" + gioBatDau + "\""
                 + ",\"gioKetThuc\":\"" + gioKetThuc + "\""
                 + ",\"xacNhanQua\":\"SMS\",\"ghiChu\":\"Trang trí sinh nhật\"}";
@@ -131,6 +136,55 @@ class KhachDatPhongTest {
                 .andExpect(status().isOk());
 
         assertEquals(2, phieuDatPhongRepository.count());
+    }
+
+    @Test
+    void datKhungGioKhuyaVaQuaDemDuocChapNhanVaChanTrungLichNgayKe() throws Exception {
+        String token = loginCustomer();
+
+        // Khung giờ khuya trong ngày 00:30 - 02:30
+        mockMvc.perform(post("/api/khach/dat-phong")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingBody("P04", 6, "00:30", "02:30")))
+                .andExpect(status().isOk());
+
+        // Khung giờ qua nửa đêm 22:00 - 01:00 (+1 ngày) → thời lượng 3 giờ
+        mockMvc.perform(get("/api/dat-phong/kiem-tra-trong")
+                        .header("Authorization", "Bearer " + token)
+                        .param("loaiPhong", "Thường")
+                        .param("soNguoi", "6")
+                        .param("ngayHat", ngayHat.toString())
+                        .param("gioBatDau", "22:00")
+                        .param("gioKetThuc", "01:00"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.thoiLuongGio").value(3.0))
+                .andExpect(jsonPath("$.danhSachPhongTrong[*].maPhong", hasItem("P03")));
+
+        mockMvc.perform(post("/api/khach/dat-phong")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingBody("P03", 6, "22:00", "01:00")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gioBatDau").value("22:00:00"))
+                .andExpect(jsonPath("$.gioKetThuc").value("01:00:00"));
+
+        // Phần sau nửa đêm của phiếu qua đêm cũng bị chặn trùng lịch ở ngày kế tiếp
+        mockMvc.perform(post("/api/khach/dat-phong")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingBodyForDate("P03", 6, ngayHat.plusDays(1), "00:30", "02:30")))
+                .andExpect(status().isBadRequest());
+
+        // Quá 12 giờ/phiên (21:00 -> 10:00 = 13 giờ) bị chặn
+        mockMvc.perform(post("/api/khach/dat-phong")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingBody("P01", 4, "21:00", "10:00")))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(2, phieuDatPhongRepository.count());
+        phieuDatPhongRepository.deleteAll();
     }
 
     @Test

@@ -412,6 +412,7 @@ public class DataSeeder implements CommandLineRunner {
         phien.setTenKhach(tenKhach);
         phien.setHangThanhVienSnapshot(hangSnapshot);
         phien.setMaPhienCode(maPhienCode);
+        phien.setNgayVao(LocalDate.now());
         phien.setGioVao(gioVao);
         phien.setGioRaDuKien(gioRaDuKien);
         phien.setTienCoc(tienCoc);

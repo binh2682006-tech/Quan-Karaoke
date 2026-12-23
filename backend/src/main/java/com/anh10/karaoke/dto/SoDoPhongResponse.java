@@ -39,6 +39,7 @@ public record SoDoPhongResponse(
             String hangThanhVien,
             String gioVao,
             String gioRaDuKien,
+            String gioRaToiDa,
             BigDecimal tienCoc
     ) {
     }

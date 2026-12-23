@@ -109,10 +109,10 @@ public class NhanVienDatPhongService {
                     "Chỉ tài khoản Nhân viên được lập phiếu đặt phòng tại quầy.");
         }
 
-        // RB06: khung giờ hợp lệ
-        if (req.getGioBatDau() == null || req.getGioKetThuc() == null
-                || !req.getGioKetThuc().isAfter(req.getGioBatDau())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Giờ kết thúc phải sau giờ nhận phòng.");
+        // RB06: khung giờ hợp lệ (hỗ trợ khung giờ qua nửa đêm, tối đa 12 giờ)
+        if (!KhungGioUtil.hopLe(req.getGioBatDau(), req.getGioKetThuc())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Khung giờ không hợp lệ: giờ kết thúc phải sau giờ nhận phòng (ca qua đêm tối đa 12 giờ).");
         }
         if (req.getNgayHat() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Vui lòng chọn ngày hát.");
@@ -214,6 +214,9 @@ public class NhanVienDatPhongService {
         phieu.setNhanVienXacNhan(nhanVien);
         phieu = phieuDatPhongRepository.save(phieu);
 
+        // Chấm đỏ lấy từ CSDL, đồng thời dọn thông báo chờ duyệt trên chuông
+        thongBaoService.danhDauDaDocTheoThamChieu(ThongBaoService.DAT_PHONG_MOI, phieu.getMaPhieuDat());
+
         nhatKyService.ghi(currentUser, "XAC_NHAN_DAT_PHONG", "PHIEUDATPHONG", phieu.getMaPhieuDat(),
                 "Nhân viên " + nhanVien.getMaNV() + " xác nhận phiếu đặt phòng " + phieu.getMaPhieuDat()
                         + " của phòng " + phieu.getPhongHat().getMaPhong() + " (" + phieu.getNgayHat()
@@ -249,6 +252,8 @@ public class NhanVienDatPhongService {
         phieu.setGhiChu(noiGhiChu(phieu.getGhiChu(),
                 "Hủy bởi NV " + nhanVien.getMaNV() + ": " + lyDoHuy));
         phieu = phieuDatPhongRepository.save(phieu);
+
+        thongBaoService.danhDauDaDocTheoThamChieu(ThongBaoService.DAT_PHONG_MOI, phieu.getMaPhieuDat());
 
         nhatKyService.ghi(currentUser, "HUY_PHIEU_DAT_PHONG", "PHIEUDATPHONG", phieu.getMaPhieuDat(),
                 "Nhân viên " + nhanVien.getMaNV() + " hủy phiếu " + phieu.getMaPhieuDat()
@@ -316,25 +321,20 @@ public class NhanVienDatPhongService {
             return "Phòng " + phong.getMaPhong() + " không đủ sức chứa (tối đa "
                     + phong.getSucChua() + " người)";
         }
-        List<PhieuDatPhong> xungDot = phieuDatPhongRepository.timXungDot(
+        List<PhieuDatPhong> xungDot = phongTrongService.timXungDot(
                 phong.getMaPhong(), phieu.getNgayHat(), phieu.getGioBatDau(), phieu.getGioKetThuc());
         for (PhieuDatPhong b : xungDot) {
             if (!b.getMaPhieuDat().equals(phieu.getMaPhieuDat())) {
                 return "Trùng lịch với phiếu " + b.getMaPhieuDat() + " ("
-                        + b.getGioBatDau() + " - " + b.getGioKetThuc() + ")";
+                        + KhungGioUtil.fmtKhoangGio(b.getGioBatDau(), b.getGioKetThuc()) + ")";
             }
         }
         if (phieu.getNgayHat() != null && phieu.getNgayHat().equals(LocalDate.now())) {
             PhienPhong phien = phienPhongRepository
                     .findByPhongHat_MaPhongAndDangMoTrue(phong.getMaPhong()).orElse(null);
-            if (phien != null) {
-                LocalTime vao = phien.getGioVao();
-                LocalTime ra = phien.getGioRaDuKien();
-                boolean cat = vao == null || ra == null
-                        || (phieu.getGioBatDau().isBefore(ra) && vao.isBefore(phieu.getGioKetThuc()));
-                if (cat) {
-                    return "Phòng " + phong.getMaPhong() + " đang có khách hát";
-                }
+            if (phien != null && phongTrongService.phienCatKhungGio(
+                    phien, phieu.getGioBatDau(), phieu.getGioKetThuc())) {
+                return "Phòng " + phong.getMaPhong() + " đang có khách hát";
             }
         }
         return null;
@@ -344,13 +344,8 @@ public class NhanVienDatPhongService {
         if (phieu.getKhachHang() == null || phieu.getKhachHang().getMaKH() == null) {
             return;
         }
-        TaiKhoan tk = taiKhoanRepository.findByKhachHang_MaKH(phieu.getKhachHang().getMaKH())
-                .orElse(null);
-        if (tk == null) {
-            return;
-        }
-        thongBaoService.guiChoTaiKhoan(tk.getMaTaiKhoan(), SU_KIEN_KET_QUA_DAT_PHONG,
-                noiDung, phieu.getMaPhieuDat());
+        thongBaoService.guiChoKhachHang(phieu.getKhachHang().getMaKH(),
+                SU_KIEN_KET_QUA_DAT_PHONG, noiDung, phieu.getMaPhieuDat());
     }
 
     private String noiGhiChu(String ghiChuCu, String ghiChuMoi) {

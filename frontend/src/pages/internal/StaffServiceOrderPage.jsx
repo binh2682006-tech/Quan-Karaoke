@@ -299,7 +299,6 @@ export default function StaffServiceOrderPage() {
     >
       {alert && (
         <div className={`alert alert-${alert.type}`}>
-          <span>{alert.type === 'success' ? '✅' : '❌'}</span>
           <div>{alert.text}</div>
         </div>
       )}
@@ -307,7 +306,7 @@ export default function StaffServiceOrderPage() {
       <div className="card">
         <div className="card-header">
           <div>
-            <div className="card-title">⏳ Đơn chờ xác nhận ({donChoXacNhan.length})</div>
+            <div className="card-title">Đơn chờ xác nhận ({donChoXacNhan.length})</div>
             <div className="card-subtitle">
               Đơn món khách gọi online từ phòng đang hát — duyệt sẽ trừ tồn kho ngay
             </div>
@@ -382,7 +381,7 @@ export default function StaffServiceOrderPage() {
         <div className="card" style={{ marginBottom: 0 }}>
           <div className="card-header">
             <div>
-              <div className="card-title">🍽️ Thực đơn &amp; tồn kho</div>
+              <div className="card-title">Thực đơn &amp; tồn kho</div>
               <div className="card-subtitle">
                 Cảnh báo sắp hết khi tồn kho ≤ {nguongTonThap} (TS10)
               </div>
@@ -493,11 +492,10 @@ export default function StaffServiceOrderPage() {
         </div>
 
         <div className="room-detail-panel">
-          <div className="card-title" style={{ marginBottom: 12 }}>🧾 Phiếu gọi trực tiếp</div>
+          <div className="card-title" style={{ marginBottom: 12 }}>Phiếu gọi trực tiếp</div>
 
           {phongDangHat.length === 0 ? (
             <div className="alert alert-warning">
-              <span>⚠️</span>
               <div>Hiện không có phòng nào đang hát để gọi dịch vụ.</div>
             </div>
           ) : (
@@ -597,7 +595,7 @@ export default function StaffServiceOrderPage() {
                         </div>
                         {rowError && (
                           <div style={{ color: 'var(--danger-text)', fontSize: 12.5, marginTop: 6 }}>
-                            ⚠️ {lineCheck.thongBao}
+{lineCheck.thongBao}
                           </div>
                         )}
                       </div>
@@ -618,7 +616,7 @@ export default function StaffServiceOrderPage() {
                 disabled={checking || cartLines.length === 0 || !selectedRoom}
                 onClick={handleCheckStock}
               >
-                {checking ? 'Đang kiểm tra...' : '🔍 Kiểm tra tồn kho'}
+{checking ? 'Đang kiểm tra...' : 'Kiểm tra tồn kho'}
               </button>
               <button
                 type="button"
@@ -627,7 +625,7 @@ export default function StaffServiceOrderPage() {
                 disabled={submitting || cartLines.length === 0 || !selectedRoom}
                 onClick={handleSubmitOrder}
               >
-                {submitting ? 'Đang lưu...' : '✅ Xác nhận giao & Cộng hóa đơn'}
+  {submitting ? 'Đang lưu...' : 'Xác nhận giao & Cộng hóa đơn'}
               </button>
               <div className="text-muted" style={{ fontSize: 12.5, marginTop: 8 }}>
                 Phiếu lưu ở trạng thái Đã giao và trừ tồn kho ngay lập tức.
@@ -640,7 +638,7 @@ export default function StaffServiceOrderPage() {
       <div className="card">
         <div className="card-header">
           <div>
-            <div className="card-title">📜 Lịch sử phiếu gọi món</div>
+            <div className="card-title">Lịch sử phiếu gọi món</div>
             <div className="card-subtitle">Toàn bộ phiếu gọi món gần đây, lọc theo phòng</div>
           </div>
           <select value={historyRoomFilter} onChange={(e) => setHistoryRoomFilter(e.target.value)}>

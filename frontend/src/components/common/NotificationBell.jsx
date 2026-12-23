@@ -11,12 +11,16 @@ const STAFF_ROUTE_BY_EVENT = {
   KQ_KHIEU_NAI: '/thanh-toan',
   YC_NHAP_KHO: '/quan-ly-duyet-kho',
   KQ_NHAP_KHO: '/nhap-hang',
+  KQ_DAT_PHONG: '/dat-phong',
 }
 
 const CUSTOMER_ROUTE_BY_EVENT = {
   KQ_KHIEU_NAI: '/khach-lich-su',
   DAT_PHONG_MOI: '/khach-lich-su',
   GOI_MON_MOI: '/khach-goi-dich-vu',
+  KQ_DAT_PHONG: '/khach-lich-su',
+  PHONG_DANG_HAT: '/khach-goi-dich-vu',
+  KET_THUC_PHONG: '/khach-lich-su',
 }
 
 const EVENT_LABELS = {
@@ -26,6 +30,9 @@ const EVENT_LABELS = {
   KQ_KHIEU_NAI: 'Kết quả khiếu nại',
   YC_NHAP_KHO: 'Phiếu yêu cầu nhập kho',
   KQ_NHAP_KHO: 'Kết quả duyệt kho',
+  KQ_DAT_PHONG: 'Kết quả đặt phòng',
+  PHONG_DANG_HAT: 'Phòng đã mở — Đang hát',
+  KET_THUC_PHONG: 'Kết thúc phiên hát',
 }
 
 function routeFor(loaiSuKien, role) {

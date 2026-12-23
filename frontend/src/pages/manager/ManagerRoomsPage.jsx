@@ -9,7 +9,7 @@ export default function ManagerRoomsPage() {
   const [types, setTypes] = useState([])
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState(null)
-  const [form, setForm] = useState({ maPhong: '', tenPhong: '', maLoaiPhong: 'THUONG', sucChua: 10, giaTheoGio: 150000, trangThai: 'Trống' })
+  const [form, setForm] = useState({ maPhong: '', tenPhong: '', maLoaiPhong: '', sucChua: 10, giaTheoGio: 150000, trangThai: 'Trống' })
   const [msg, setMsg] = useState(null)
 
   const load = async (kw = q) => {
@@ -17,6 +17,9 @@ export default function ManagerRoomsPage() {
       const [r, t] = await Promise.all([quanLyApi.getRooms(kw), quanLyApi.getRoomTypes()])
       setRooms(r)
       setTypes(t)
+      if (t.length > 0) {
+        setForm((prev) => (t.some((it) => it.maLoaiPhong === prev.maLoaiPhong) ? prev : { ...prev, maLoaiPhong: t[0].maLoaiPhong }))
+      }
     } catch (e) {
       setMsg({ type: 'error', text: e.response?.data?.message || 'Không tải được danh sách phòng.' })
     }
@@ -29,6 +32,10 @@ export default function ManagerRoomsPage() {
   const save = async (e) => {
     e.preventDefault()
     setMsg(null)
+    if (!Number.isFinite(Number(form.giaTheoGio)) || Number(form.giaTheoGio) <= 0) {
+      setMsg({ type: 'error', text: 'Giá theo giờ phải lớn hơn 0.' })
+      return
+    }
     try {
       const payload = { ...form, sucChua: Number(form.sucChua), giaTheoGio: Number(form.giaTheoGio) }
       if (editing) {
@@ -39,7 +46,7 @@ export default function ManagerRoomsPage() {
         setMsg({ type: 'success', text: `Đã thêm phòng ${payload.maPhong}.` })
       }
       setEditing(null)
-      setForm({ maPhong: '', tenPhong: '', maLoaiPhong: types[0]?.maLoaiPhong || 'THUONG', sucChua: 10, giaTheoGio: 150000, trangThai: 'Trống' })
+      setForm({ maPhong: '', tenPhong: '', maLoaiPhong: types[0]?.maLoaiPhong || '', sucChua: 10, giaTheoGio: 150000, trangThai: 'Trống' })
       await load()
     } catch (err) {
       setMsg({ type: 'error', text: err.response?.data?.message || 'Lưu phòng thất bại.' })
@@ -48,7 +55,7 @@ export default function ManagerRoomsPage() {
 
   return (
     <InternalLayout title="Quản lý phòng" subtitle="Danh mục phòng hát: loại phòng, sức chứa, giá giờ & trạng thái bảo trì" allowedRoles={['QUAN_LY']}>
-      {msg && <div className={`alert ${msg.type === 'error' ? 'alert-error' : 'alert-success'}`} style={{ marginBottom: 16 }}>{msg.text}</div>}
+      {msg && <div className={`alert ${msg.type === 'error' ? 'alert-danger' : 'alert-success'}`} style={{ marginBottom: 16 }}>{msg.text}</div>}
 
       <form className="card" onSubmit={save} style={{ marginBottom: 20 }}>
         <h3 className="card-title" style={{ marginBottom: 12 }}>{editing ? `Chỉnh sửa phòng ${editing}` : 'Thêm phòng hát mới'}</h3>
@@ -59,7 +66,7 @@ export default function ManagerRoomsPage() {
             {types.map((t) => <option key={t.maLoaiPhong} value={t.maLoaiPhong}>{t.tenLoaiPhong}</option>)}
           </select>
           <input className="form-input" type="number" min="1" placeholder="Sức chứa" value={form.sucChua} onChange={(e) => setForm({ ...form, sucChua: e.target.value })} required />
-          <input className="form-input" type="number" min="1000" step="10000" placeholder="Giá/giờ" value={form.giaTheoGio} onChange={(e) => setForm({ ...form, giaTheoGio: e.target.value })} required />
+          <input className="form-input" type="number" min="0" step="10000" placeholder="Giá/giờ" value={form.giaTheoGio} onChange={(e) => setForm({ ...form, giaTheoGio: e.target.value })} required />
           <select className="form-input" disabled={editing && form.trangThai === 'Đang hát'} value={form.trangThai} onChange={(e) => setForm({ ...form, trangThai: e.target.value })}>
             <option value="Trống">Trống</option>
             <option value="Đang dọn">Đang dọn</option>
@@ -68,7 +75,7 @@ export default function ManagerRoomsPage() {
           </select>
         </div>
         <div style={{ marginTop: 12, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          {editing && <button type="button" className="btn btn-outline btn-sm" onClick={() => { setEditing(null); setForm({ maPhong: '', tenPhong: '', maLoaiPhong: 'THUONG', sucChua: 10, giaTheoGio: 150000, trangThai: 'Trống' }) }}>Hủy</button>}
+          {editing && <button type="button" className="btn btn-outline btn-sm" onClick={() => { setEditing(null); setForm({ maPhong: '', tenPhong: '', maLoaiPhong: types[0]?.maLoaiPhong || '', sucChua: 10, giaTheoGio: 150000, trangThai: 'Trống' }) }}>Hủy</button>}
           <button type="submit" className="btn btn-primary btn-sm">{editing ? 'Lưu cập nhật' : '+ Thêm phòng mới'}</button>
         </div>
       </form>

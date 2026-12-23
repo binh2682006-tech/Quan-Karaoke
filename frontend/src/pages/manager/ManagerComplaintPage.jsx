@@ -129,8 +129,7 @@ export default function ManagerComplaintPage() {
     >
       {alert && (
         <div className={`alert alert-${alert.type}`}>
-          <span>{alert.type === 'success' ? '✅' : '❌'}</span>
-          <div>{alert.text}</div>
+                     <div>{alert.text}</div>
         </div>
       )}
 
@@ -155,7 +154,7 @@ export default function ManagerComplaintPage() {
       <div className="card">
         <div className="card-header">
           <div>
-            <div className="card-title">⏳ Khiếu nại đang chờ xử lý ({choXuLy.length})</div>
+            <div className="card-title">Khiếu nại đang chờ xử lý ({choXuLy.length})</div>
             <div className="card-subtitle">
               Đề xuất từ Nhân viên: SL gốc → SL đề xuất; Quản lý chốt số lượng cuối cùng
             </div>
@@ -219,7 +218,7 @@ export default function ManagerComplaintPage() {
                     </td>
                     <td>
                       <button type="button" className="btn btn-primary btn-sm" onClick={() => openResolve(kn)}>
-                        ⚖️ Xem xét &amp; Xử lý
+                        Xem xét &amp; Xử lý
                       </button>
                     </td>
                   </tr>
@@ -284,7 +283,7 @@ export default function ManagerComplaintPage() {
         <div className="modal-backdrop">
           <div className="modal" style={{ maxWidth: 760 }}>
             <div className="modal-header">
-              <div className="card-title">⚖️ Thẩm định khiếu nại {target.maKN} — Phòng {target.maPhong}</div>
+                             <div className="card-title">Thẩm định khiếu nại {target.maKN} — Phòng {target.maPhong}</div>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
@@ -296,8 +295,7 @@ export default function ManagerComplaintPage() {
             </div>
             <div className="modal-body">
               <div className="alert alert-info" style={{ marginBottom: 14 }}>
-                <span>ℹ️</span>
-                <div>
+                                 <div>
                   Khách: <strong>{target.tenKhach || '—'}</strong> • Người gửi:{' '}
                   <strong>{target.nguoiGui || '—'}</strong> • Nội dung: {target.noiDung}
                 </div>
@@ -305,8 +303,7 @@ export default function ManagerComplaintPage() {
 
               {modalError && (
                 <div className="alert alert-danger">
-                  <span>❌</span>
-                  <div>{modalError}</div>
+                                     <div>{modalError}</div>
                 </div>
               )}
 

@@ -1,6 +1,7 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth, ROLE_LABELS } from '../../context/AuthContext'
 import NotificationBell from '../common/NotificationBell.jsx'
+import { User, LogOut, Mic } from 'lucide-react'
 
 const CUSTOMER_NAV = [
   { to: '/', label: 'Tra cứu & Bảng giá', end: true },
@@ -23,10 +24,12 @@ export default function CustomerLayout({ children, requireCustomer = false }) {
     authActions = (
       <div className="btn-group">
         <NotificationBell tone="light" />
-        <Link to="/khach-lich-su" className="badge badge-purple" style={{ padding: '7px 12px' }}>
-          👤 {user.hoTen} • Hạng {user.hangThanhVien || 'Thường'}
+        <Link to="/khach-lich-su" className="badge badge-purple" style={{ padding: '6px 10px', gap: 6 }}>
+          <User size={14} strokeWidth={1.75} />
+          {user.hoTen} • Hạng {user.hangThanhVien || 'Thường'}
         </Link>
         <button type="button" className="btn btn-outline btn-sm" onClick={handleLogout}>
+          <LogOut size={14} strokeWidth={1.75} />
           Đăng xuất
         </button>
       </div>
@@ -82,7 +85,9 @@ export default function CustomerLayout({ children, requireCustomer = false }) {
       <main className="customer-main">
         {blocked ? (
           <div className="card access-denied" style={{ maxWidth: 600, margin: '40px auto' }}>
-            <div style={{ fontSize: 42, marginBottom: 10 }}>🎤</div>
+            <div style={{ marginBottom: 10, color: 'var(--text-dim)' }}>
+              <Mic size={40} strokeWidth={1.5} />
+            </div>
             <h2 style={{ marginBottom: 8 }}>Đăng nhập tài khoản khách hàng để tiếp tục</h2>
             <p className="text-muted" style={{ marginBottom: 20 }}>
               Vui lòng đăng nhập hoặc đăng ký nhanh bằng số điện thoại để đặt phòng, gọi dịch vụ và tích điểm thành viên.

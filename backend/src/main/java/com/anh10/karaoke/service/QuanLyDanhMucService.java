@@ -45,6 +45,7 @@ public class QuanLyDanhMucService {
 
     // ==================== PHÒNG HÁT (MH13) ====================
 
+    @Transactional(readOnly = true)
     public List<Map<String, Object>> danhSachPhong(String tuKhoa) {
         String kw = tuKhoa == null ? "" : tuKhoa.trim().toLowerCase();
         return phongHatRepository.findAll().stream()
@@ -143,6 +144,7 @@ public class QuanLyDanhMucService {
 
     // ==================== DỊCH VỤ (MH14) ====================
 
+    @Transactional(readOnly = true)
     public List<Map<String, Object>> danhSachDichVu(String maNhomDV) {
         String loc = maNhomDV == null ? "" : maNhomDV.trim();
         return dichVuRepository.findAll().stream()

@@ -18,6 +18,8 @@ public record BillPreviewResponse(
         Integer phanTramGiamHang,
         String gioVao,
         String gioRa,
+        String gioRaToiDa,
+        String gioRaToiDaText,
         String maKhungGio,
         String tenKhungGio,
         BigDecimal heSoKhungGio,

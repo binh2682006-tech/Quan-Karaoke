@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CustomerLayout from '../../components/layout/CustomerLayout.jsx'
 import { layHoSoGiaoDich, huyPhieuCuaKhach } from '../../api/datPhongApi.js'
+import { fmtKhungGio } from '../../utils/khungGio.js'
+import { AlertCircle, CheckCircle2, CalendarDays, GlassWater, X } from 'lucide-react'
 
 function fmtMoney(value) {
   return `${Math.round(Number(value || 0)).toLocaleString('vi-VN')} đ`
@@ -99,12 +101,16 @@ export default function CustomerHistoryPage() {
   const phienDangHat = data?.phienDangHatList || []
   const lichSuDatPhong = data?.lichSuDatPhong || []
   const lichSuGoiDichVu = data?.lichSuGoiDichVu || []
+  const phienTheoPhong = {}
+  for (const s of phienDangHat) {
+    if (s.maPhong && !phienTheoPhong[s.maPhong]) phienTheoPhong[s.maPhong] = s
+  }
 
   return (
     <CustomerLayout requireCustomer>
       {alert && (
         <div className={`alert alert-${alert.type}`}>
-          <span>{alert.type === 'success' ? '✅' : '❌'}</span>
+          {alert.type === 'success' ? <CheckCircle2 size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} /> : <AlertCircle size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />}
           <div>{alert.text}</div>
         </div>
       )}
@@ -143,8 +149,9 @@ export default function CustomerHistoryPage() {
 
           {phienDangHat.length > 0 && (
             <div className="alert alert-info" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
-              <span>🎤</span>
+              <GlassWater size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 2 }} />
               <div style={{ flex: 1 }}>
+                <div style={{ marginBottom: 4, fontWeight: 600 }}>Trạng thái: Đang hát</div>
                 {phienDangHat.map((p) => (
                   <div key={p.maPhienCode} style={{ marginBottom: 6 }}>
                     <strong>Phòng của bạn đang hát: {p.maPhong} — {p.tenPhong}</strong>
@@ -154,7 +161,7 @@ export default function CustomerHistoryPage() {
                   </div>
                 ))}
                 <Link to="/khach-goi-dich-vu" className="btn btn-primary btn-sm" style={{ marginTop: 4 }}>
-                  🍹 Gọi dịch vụ ngay
+                  Gọi dịch vụ ngay
                 </Link>
               </div>
             </div>
@@ -163,7 +170,7 @@ export default function CustomerHistoryPage() {
           <div className="card">
             <div className="card-header">
               <div>
-                <div className="card-title">📅 Lịch sử đặt phòng</div>
+                <div className="card-title">Lịch sử đặt phòng</div>
                 <div className="card-subtitle">
                   Bạn chỉ có thể tự hủy phiếu đang ở trạng thái Chờ xác nhận
                 </div>
@@ -192,34 +199,44 @@ export default function CustomerHistoryPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {lichSuDatPhong.map((p) => (
-                      <tr key={p.maPhieuDat}>
-                        <td><strong>{p.maPhieuDat}</strong></td>
-                        <td>{p.maPhong} — {p.tenPhong}</td>
-                        <td>{fmtNgay(p.ngayHat)}</td>
-                        <td>{fmtGio(p.gioBatDau)} - {fmtGio(p.gioKetThuc)}</td>
-                        <td>{p.soNguoi}</td>
-                        <td>{fmtMoney(p.tienCoc)}</td>
-                        <td>
-                          <span className={`badge ${bookingBadge(p.trangThai)}`}>{p.trangThai}</span>
-                        </td>
-                        <td>
-                          {p.trangThai === 'Chờ xác nhận' ? (
-                            <button
-                              type="button"
-                              className="btn btn-outline btn-sm"
-                              onClick={() => setCancelTarget(p)}
-                            >
-                              Hủy yêu cầu
-                            </button>
-                          ) : (
-                            <span className="text-muted" style={{ fontSize: 13 }}>
-                              Liên hệ quầy
+                    {lichSuDatPhong.map((p) => {
+                      const phien = p.trangThai === 'Đã nhận phòng' ? phienTheoPhong[p.maPhong] : null
+                      return (
+                        <tr key={p.maPhieuDat}>
+                          <td><strong>{p.maPhieuDat}</strong></td>
+                          <td>{p.maPhong} — {p.tenPhong}</td>
+                          <td>{fmtNgay(p.ngayHat)}</td>
+                          <td>{fmtKhungGio(p.gioBatDau, p.gioKetThuc)}</td>
+                          <td>{p.soNguoi}</td>
+                          <td>{fmtMoney(p.tienCoc)}</td>
+                          <td>
+                            <span className={`badge ${phien ? 'badge-singing' : bookingBadge(p.trangThai)}`}>
+                              {phien ? 'Đang hát' : p.trangThai}
                             </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                            {phien && (
+                              <div className="text-muted" style={{ fontSize: 12.5, marginTop: 4 }}>
+                                Mã phiên: <code>{phien.maPhienCode}</code>
+                              </div>
+                            )}
+                          </td>
+                          <td>
+                            {p.trangThai === 'Chờ xác nhận' ? (
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-sm"
+                                onClick={() => setCancelTarget(p)}
+                              >
+                                Hủy yêu cầu
+                              </button>
+                            ) : (
+                              <span className="text-muted" style={{ fontSize: 13 }}>
+                                Liên hệ quầy
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -229,7 +246,7 @@ export default function CustomerHistoryPage() {
           <div className="card">
             <div className="card-header">
               <div>
-                <div className="card-title">🍹 Đơn dịch vụ đã gọi</div>
+                <div className="card-title">Đơn dịch vụ đã gọi</div>
                 <div className="card-subtitle">
                   Theo dõi trạng thái các đơn món đã gọi tại phòng đang hát
                 </div>
@@ -287,7 +304,7 @@ export default function CustomerHistoryPage() {
             <div className="modal-header">
               <div className="card-title">Hủy yêu cầu đặt phòng {cancelTarget.maPhieuDat}</div>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setCancelTarget(null)}>
-                ✕
+                <X size={14} strokeWidth={1.75} />
               </button>
             </div>
             <div className="modal-body">

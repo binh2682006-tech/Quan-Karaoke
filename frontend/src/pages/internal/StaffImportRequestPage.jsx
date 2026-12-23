@@ -73,7 +73,7 @@ export default function StaffImportRequestPage() {
       allowedRoles={['NHAN_VIEN']}
     >
       {msg && (
-        <div className={`alert ${msg.type === 'error' ? 'alert-error' : 'alert-success'}`} style={{ marginBottom: 16 }}>
+        <div className={`alert ${msg.type === 'error' ? 'alert-danger' : 'alert-success'}`} style={{ marginBottom: 16 }}>
           {msg.text}
         </div>
       )}
@@ -128,7 +128,7 @@ export default function StaffImportRequestPage() {
                   <input type="number" min="1" className="form-input" value={it.soLuong} onChange={(e) => updateItem(idx, 'soLuong', e.target.value)} />
                 </td>
                 <td>
-                  <input type="number" min="100" step="500" className="form-input" value={it.donGiaNhap} onChange={(e) => updateItem(idx, 'donGiaNhap', e.target.value)} />
+                  <input type="number" min="0" step="500" className="form-input" value={it.donGiaNhap} onChange={(e) => updateItem(idx, 'donGiaNhap', e.target.value)} />
                 </td>
                 <td style={{ fontWeight: 600 }}>{fmt(Number(it.soLuong || 0) * Number(it.donGiaNhap || 0))}</td>
                 <td>
