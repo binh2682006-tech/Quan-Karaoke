@@ -4,8 +4,9 @@ import NotificationBell from '../common/NotificationBell.jsx'
 import {
   Mic, Calendar, GlassWater, CreditCard, Package, Scale, ClipboardList,
   DoorOpen, UtensilsCrossed, Users, BarChart3, LayoutDashboard, ChevronDown, Lock,
+  Menu, X,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const ICON_MAP = {
   '🎤': Mic,
@@ -24,6 +25,21 @@ const ICON_MAP = {
 export default function InternalLayout({ title, subtitle, allowedRoles, children }) {
   const { user, loading, navGroups, badges, dangXuat, switchDemoRole } = useAuth()
   const [demoOpen, setDemoOpen] = useState(false)
+  const [navOpen, setNavOpen] = useState(false)
+
+  useEffect(() => {
+    if (!navOpen) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setNavOpen(false)
+    }
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [navOpen])
 
   if (loading) {
     return (
@@ -48,13 +64,24 @@ export default function InternalLayout({ title, subtitle, allowedRoles, children
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      {navOpen && (
+        <div className="drawer-backdrop no-print" aria-hidden="true" onClick={() => setNavOpen(false)} />
+      )}
+      <aside id="internal-sidebar" className={`sidebar ${navOpen ? 'open' : ''}`}>
         <div className="sidebar-brand">
           <div className="brand-logo">XH</div>
           <div>
             <div className="brand-title">Karaoke Xuân Huy</div>
             <div className="brand-sub">Cổng Quản lý Nội bộ</div>
           </div>
+          <button
+            type="button"
+            className="sidebar-close"
+            aria-label="Đóng menu điều hướng"
+            onClick={() => setNavOpen(false)}
+          >
+            <X size={16} strokeWidth={2} />
+          </button>
         </div>
         <nav className="sidebar-nav">
           {navGroups.map((group) => (
@@ -70,6 +97,7 @@ export default function InternalLayout({ title, subtitle, allowedRoles, children
                     key={item.maCN}
                     to={item.duongDanUrl}
                     className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                    onClick={() => setNavOpen(false)}
                   >
                     <span className="nav-icon"><Icon size={16} strokeWidth={1.75} /></span>
                     <span>{item.tenMenu}</span>
@@ -131,6 +159,16 @@ export default function InternalLayout({ title, subtitle, allowedRoles, children
       <div className="main-wrap">
         <header className="topbar">
           <div className="topbar-left">
+            <button
+              type="button"
+              className="mobile-menu-btn no-print"
+              aria-label="Mở menu điều hướng"
+              aria-expanded={navOpen}
+              aria-controls="internal-sidebar"
+              onClick={() => setNavOpen(true)}
+            >
+              <Menu size={20} strokeWidth={1.75} />
+            </button>
             <h1>{title}</h1>
           </div>
           <div className="topbar-right">

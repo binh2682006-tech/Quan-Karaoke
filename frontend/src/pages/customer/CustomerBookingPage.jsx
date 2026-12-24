@@ -270,14 +270,7 @@ export default function CustomerBookingPage() {
               ))}
             </div>
 
-            <div
-              style={{
-                background: 'var(--bg-input)',
-                border: '1px solid var(--border-strong)',
-                borderRadius: 12,
-                padding: 20,
-              }}
-            >
+            <div className="room-detail-panel">
               <div className="card-title" style={{ marginBottom: 12 }}>
                 Xác nhận thông tin đặt phòng
               </div>

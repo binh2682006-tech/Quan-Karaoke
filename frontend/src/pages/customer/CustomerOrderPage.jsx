@@ -190,8 +190,8 @@ export default function CustomerOrderPage() {
 
       {sessionAlert && (
         <div className={`alert alert-${sessionAlert.type}`}>
-                      <AlertCircle size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
-            <div>{sessionAlert.text}</div>
+          <AlertCircle size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
+          <div>{sessionAlert.text}</div>
         </div>
       )}
 
@@ -432,9 +432,10 @@ export default function CustomerOrderPage() {
                           type="button"
                           className="btn btn-outline btn-sm"
                           title="Xóa món"
+                          aria-label={`Xóa ${line.tenDichVu}`}
                           onClick={() => updateQty(line.maDichVu, 0)}
                         >
-                          ✕
+                          <X size={14} strokeWidth={1.75} />
                         </button>
                       </div>
                       <div

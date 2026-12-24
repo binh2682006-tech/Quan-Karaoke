@@ -123,7 +123,7 @@ export default function CustomerHistoryPage() {
         </div>
       ) : (
         <>
-          <div className="grid-4" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', marginBottom: 20 }}>
+          <div className="kpi-grid" style={{ marginBottom: 20 }}>
             <div className="kpi-card">
               <div className="kpi-label">Hạng thành viên</div>
               <div className="kpi-value">{data?.tenHang || 'Thường'}</div>

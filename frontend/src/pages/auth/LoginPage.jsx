@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { login, registerCustomer } from '../../api/authApi'
 import { useAuth } from '../../context/AuthContext'
-import { AlertCircle, CheckCircle2, Info, WifiOff } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Info } from 'lucide-react'
 
 const TABS = [
   { id: 'cus-login', label: 'Khách hàng' },
@@ -12,7 +12,7 @@ const TABS = [
 
 function Alert({ type, children }) {
   if (!children) return null
-  const Icon = type === 'danger' ? AlertCircle : type === 'warning' ? AlertCircle : type === 'success' ? CheckCircle2 : Info
+  const Icon = type === 'success' ? CheckCircle2 : type === 'info' ? Info : AlertCircle
   return (
     <div className={`alert alert-${type}`}>
       <Icon size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 1 }} />
@@ -31,17 +31,14 @@ export default function LoginPage() {
   const [alert, setAlert] = useState(null)
   const [busy, setBusy] = useState(false)
 
-  // Tab Khách hàng
   const [phone, setPhone] = useState('')
   const [pass, setPass] = useState('')
 
-  // Tab Đăng ký mới
   const [rPhone, setRPhone] = useState('')
   const [rName, setRName] = useState('')
   const [rEmail, setREmail] = useState('')
   const [rPass, setRPass] = useState('')
 
-  // Tab Nội bộ
   const [staffUser, setStaffUser] = useState('')
   const [staffPass, setStaffPass] = useState('')
 
@@ -151,38 +148,47 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-shell">
-        {/* Cột giới thiệu */}
-        <div className="login-hero">
+        <div
+          className="login-hero"
+          style={{
+            background:
+              'radial-gradient(80% 70% at 20% 15%, rgba(56, 189, 248, 0.16) 0%, transparent 65%), radial-gradient(70% 70% at 90% 90%, rgba(59, 130, 246, 0.14) 0%, transparent 65%), #091020',
+          }}
+        >
           <div>
-            <Link to="/" className="customer-brand" style={{ marginBottom: 26 }}>
-              <div className="brand-logo" style={{ width: 46, height: 46, fontSize: 18 }}>XH</div>
+            <Link to="/" className="customer-brand" style={{ marginBottom: 30 }}>
+              <div className="brand-logo" style={{ width: 42, height: 42, fontSize: 16, borderRadius: 11 }}>XH</div>
               <div>
-                <div style={{ fontSize: 21, fontWeight: 700, color: '#fff' }}>KARAOKE XUÂN HUY</div>
-                <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>Hệ thống Đặt phòng &amp; Quản lý</div>
+                <div style={{ fontSize: 19, fontWeight: 700, color: '#FFFFFF', letterSpacing: '-0.015em' }}>
+                  Xuân<span style={{ color: 'var(--accent)' }}>Huy</span>
+                </div>
+                <div style={{ fontSize: 13, color: 'var(--text-dim)' }}>Hệ thống Đặt phòng &amp; Quản lý</div>
               </div>
             </Link>
 
-            <h2 style={{ fontSize: 24, lineHeight: 1.35, marginBottom: 12, color: '#fff' }}>
-              Trải nghiệm đặt phòng &amp; phục vụ nhanh chóng
+            <div className="hero-eyebrow" style={{ marginBottom: 12 }}>KARAOKE LOUNGE</div>
+            <h2 style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.25, letterSpacing: '-0.02em', marginBottom: 14, color: '#FFFFFF' }}>
+              Trải nghiệm đặt phòng{' '}
+              <span style={{ color: 'var(--accent)' }}>nhanh chóng</span>
             </h2>
-            <p className="text-muted" style={{ marginBottom: 22 }}>
+            <p className="text-muted" style={{ marginBottom: 26, fontSize: 14.5, lineHeight: 1.65 }}>
               Khách hàng đăng nhập bằng số điện thoại để đặt phòng, gọi món tận phòng và tích điểm thành viên.
               Nhân viên và Quản lý truy cập cổng điều hành nội bộ.
             </p>
 
-            <Link to="/" className="btn btn-outline" style={{ width: '100%' }}>
-              ← Quay về trang Tra cứu &amp; Bảng giá
+            <Link to="/" className="btn btn-outline btn-pill" style={{ width: '100%' }}>
+              <ArrowLeft size={15} strokeWidth={1.75} />
+              <span>Quay về Trang chủ</span>
             </Link>
           </div>
 
-          <div style={{ marginTop: 26, fontSize: 13.5, color: 'var(--text-dim)', borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+          <div style={{ marginTop: 28, fontSize: 12.5, color: 'var(--text-dim)', borderTop: '1px solid var(--border)', paddingTop: 14 }}>
             © 2026 Karaoke Xuân Huy • Hotline: 1900 6868
           </div>
         </div>
 
-        {/* Cột đăng nhập / đăng ký */}
         <div className="login-form-pane">
-          <div className="tab-bar" style={{ marginBottom: 20 }}>
+          <div className="tab-bar" style={{ marginBottom: 22 }}>
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -197,7 +203,6 @@ export default function LoginPage() {
 
           <Alert type={alert?.type}>{alert?.text}</Alert>
 
-          {/* Tab 1: Khách hàng đăng nhập */}
           {tab === 'cus-login' && (
             <form onSubmit={handleCustomerLogin} noValidate>
               <div className="form-group">
@@ -220,19 +225,19 @@ export default function LoginPage() {
                   onChange={(e) => setPass(e.target.value)}
                 />
               </div>
-              <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>
+              <button type="submit" className="btn btn-primary btn-pill" style={{ width: '100%', padding: '11px 20px' }} disabled={busy}>
                 {busy ? 'Đang đăng nhập...' : 'Đăng nhập'}
               </button>
 
-              <div style={{ marginTop: 14 }}>
-                <div style={{ fontSize: 12.5, color: 'var(--text-dim)', marginBottom: 6 }}>
+              <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+                <div style={{ fontSize: 12.5, color: 'var(--text-dim)', marginBottom: 8 }}>
                   Tài khoản khách hàng có sẵn
                 </div>
                 <div className="btn-group">
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => fillCustomer('0988123456')}>
+                  <button type="button" className="btn btn-outline btn-sm btn-pill" onClick={() => fillCustomer('0988123456')}>
                     Mai Giang Đông Gun (Vàng)
                   </button>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => fillCustomer('0912345678')}>
+                  <button type="button" className="btn btn-outline btn-sm btn-pill" onClick={() => fillCustomer('0912345678')}>
                     Nguyễn Phương Bình (Bạc)
                   </button>
                 </div>
@@ -240,7 +245,6 @@ export default function LoginPage() {
             </form>
           )}
 
-          {/* Tab 2: Đăng ký mới */}
           {tab === 'cus-reg' && (
             <form onSubmit={handleRegister} noValidate>
               <div className="form-group">
@@ -283,13 +287,12 @@ export default function LoginPage() {
                   onChange={(e) => setRPass(e.target.value)}
                 />
               </div>
-              <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>
+              <button type="submit" className="btn btn-primary btn-pill" style={{ width: '100%', padding: '11px 20px' }} disabled={busy}>
                 {busy ? 'Đang tạo tài khoản...' : 'Tạo tài khoản & Đăng nhập'}
               </button>
             </form>
           )}
 
-          {/* Tab 3: Nội bộ */}
           {tab === 'staff' && (
             <form onSubmit={handleStaffLogin} noValidate>
               <div className="form-group">
@@ -312,19 +315,19 @@ export default function LoginPage() {
                   onChange={(e) => setStaffPass(e.target.value)}
                 />
               </div>
-              <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>
+              <button type="submit" className="btn btn-primary btn-pill" style={{ width: '100%', padding: '11px 20px' }} disabled={busy}>
                 {busy ? 'Đang đăng nhập...' : 'Đăng nhập cổng nội bộ'}
               </button>
 
-              <div style={{ marginTop: 14 }}>
-                <div style={{ fontSize: 12.5, color: 'var(--text-dim)', marginBottom: 6 }}>
+              <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+                <div style={{ fontSize: 12.5, color: 'var(--text-dim)', marginBottom: 8 }}>
                   Đăng nhập nhanh theo vai trò
                 </div>
                 <div className="btn-group">
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => fillStaff('nhanvien')}>
+                  <button type="button" className="btn btn-outline btn-sm btn-pill" onClick={() => fillStaff('nhanvien')}>
                     Nhân viên
                   </button>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => fillStaff('quanly')}>
+                  <button type="button" className="btn btn-outline btn-sm btn-pill" onClick={() => fillStaff('quanly')}>
                     Quản lý
                   </button>
                 </div>

@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
+import { ToastProvider } from './components/common/ToastProvider.jsx'
 import LoginPage from './pages/auth/LoginPage.jsx'
 import HomeLookupPage from './pages/customer/HomeLookupPage.jsx'
 import CustomerBookingPage from './pages/customer/CustomerBookingPage.jsx'
@@ -31,8 +32,9 @@ function NotFound() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Routes>
+    <ToastProvider>
+      <AuthProvider>
+        <Routes>
         {/* Cổng Khách hàng (Top Navbar) */}
         <Route path="/" element={<HomeLookupPage />} />
         <Route path="/khach-dat-phong" element={<CustomerBookingPage />} />
@@ -57,8 +59,9 @@ export default function App() {
         <Route path="/quan-ly-tai-khoan" element={<ManagerSystemPage />} />
         <Route path="/bao-cao" element={<ManagerReportsPage />} />
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </AuthProvider>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </AuthProvider>
+    </ToastProvider>
   )
 }
