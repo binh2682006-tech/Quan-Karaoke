@@ -117,6 +117,11 @@ public class NhanVienDatPhongService {
         if (req.getNgayHat() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Vui lòng chọn ngày hát.");
         }
+        LocalDateTime thoiDiemBatDau = req.getNgayHat().atTime(req.getGioBatDau());
+        if (thoiDiemBatDau.isBefore(LocalDateTime.now().minusMinutes(ThoiGianRangBuocUtil.SAI_SO_TUONG_LAI_PHUT))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Không thể đặt phòng trong quá khứ. Vui lòng chọn ngày và giờ bắt đầu từ hiện tại trở đi.");
+        }
         if (req.getSoNguoi() == null || req.getSoNguoi() <= 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Số người phải lớn hơn 0.");
         }

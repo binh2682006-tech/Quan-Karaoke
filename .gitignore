@@ -22,3 +22,4 @@ Thumbs.db
 *.tmp
 ~$*.docx
 ~$*.pptx
+/.figma/entity_refs.json

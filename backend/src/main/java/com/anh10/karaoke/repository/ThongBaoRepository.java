@@ -23,6 +23,8 @@ public interface ThongBaoRepository extends JpaRepository<ThongBao, Integer> {
     @Query("select max(tb.thoiGian) from ThongBao tb where tb.taiKhoanNhan.maTaiKhoan = :maTaiKhoan")
     LocalDateTime timThoiGianMoiNhat(@Param("maTaiKhoan") String maTaiKhoan);
 
+    boolean existsByLoaiSuKienAndMaThamChieu(String loaiSuKien, String maThamChieu);
+
     @Modifying
     @Query("update ThongBao tb set tb.daDoc = true "
             + "where tb.taiKhoanNhan.maTaiKhoan = :maTaiKhoan and tb.daDoc = false")

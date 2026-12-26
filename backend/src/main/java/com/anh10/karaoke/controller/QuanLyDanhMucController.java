@@ -8,6 +8,7 @@ import com.anh10.karaoke.security.RequireRoles;
 import com.anh10.karaoke.service.QuanLyDanhMucService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -49,6 +50,11 @@ public class QuanLyDanhMucController {
         return quanLyDanhMucService.suaPhong(maPhong, req, user(request));
     }
 
+    @DeleteMapping("/phong/{maPhong}")
+    public Map<String, Object> xoaPhong(@PathVariable("maPhong") String maPhong, HttpServletRequest request) {
+        return quanLyDanhMucService.xoaPhong(maPhong, user(request));
+    }
+
     @GetMapping("/dich-vu")
     public List<Map<String, Object>> danhSachDichVu(@RequestParam(value = "nhom", required = false) String nhom) {
         return quanLyDanhMucService.danhSachDichVu(nhom);
@@ -72,6 +78,11 @@ public class QuanLyDanhMucController {
                                                   HttpServletRequest request) {
         String trangThai = body != null ? body.get("trangThai") : null;
         return quanLyDanhMucService.doiTrangThaiDichVu(maDV, trangThai, user(request));
+    }
+
+    @DeleteMapping("/dich-vu/{maDV}")
+    public Map<String, Object> xoaDichVu(@PathVariable("maDV") String maDV, HttpServletRequest request) {
+        return quanLyDanhMucService.xoaDichVu(maDV, user(request));
     }
 
     private AuthResponse user(HttpServletRequest request) {

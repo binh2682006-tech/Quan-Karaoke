@@ -290,6 +290,132 @@ input:focus, select:focus, textarea:focus,
 .badge-danger  { background: var(--danger-bg);  color: var(--danger-text); }
 .badge-info    { background: var(--info-bg);    color: var(--info-text); }
 
+/* Thẻ phòng đang hát (trang khách) */
+.singing-now {
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(56, 189, 248, 0.05)),
+    var(--bg-surface);
+}
+
+.singing-now-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.singing-now-heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.singing-now-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.singing-now-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.singing-now-row + .singing-now-row {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.singing-now-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--singing-bg);
+  color: var(--singing-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.singing-now-body {
+  flex: 1;
+  min-width: 220px;
+}
+
+.singing-now-room {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  line-height: 1.2;
+}
+
+.singing-now-code {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
+}
+
+.singing-now-name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.singing-now-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.singing-now-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.singing-now-session {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.singing-now-note {
+  color: var(--text-dim);
+}
+
+.singing-now-cta {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .singing-now-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 /* ============ LOGIN PAGE (MH02) ============ */
 .login-page {
   min-height: 100vh;

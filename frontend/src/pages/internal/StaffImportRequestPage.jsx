@@ -4,11 +4,18 @@ import { nhapKhoApi } from '../../api/nhapKhoApi.js'
 
 const fmt = (n) => new Intl.NumberFormat('vi-VN').format(Number(n || 0)) + ' đ'
 
+const genDeliveryCode = () => {
+  const d = new Date()
+  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+  const rand = String(Math.floor(1000 + Math.random() * 9000))
+  return `DG-${ymd}-${rand}`
+}
+
 export default function StaffImportRequestPage() {
   const [data, setData] = useState({ danhSachPhieu: [], danhSachDichVu: [], nguongTonThap: 5 })
   const [form, setForm] = useState({
     nhaCungCap: '',
-    maDonGiaoHang: '',
+    maDonGiaoHang: genDeliveryCode(),
     nguoiGiao: '',
     doiChieu: 'Khớp',
     ghiChu: '',
@@ -55,7 +62,7 @@ export default function StaffImportRequestPage() {
           ? `Đã lưu biên bản từ chối nhận hàng ${res.maPhieuNhap}.`
           : `Đã gửi phiếu yêu cầu ${res.maPhieuNhap} (Chờ Quản lý duyệt — chưa cộng tồn kho).`,
       })
-      setForm({ nhaCungCap: '', maDonGiaoHang: '', nguoiGiao: '', doiChieu: 'Khớp', ghiChu: '' })
+      setForm({ nhaCungCap: '', maDonGiaoHang: genDeliveryCode(), nguoiGiao: '', doiChieu: 'Khớp', ghiChu: '' })
       await load()
     } catch (e) {
       setMsg({ type: 'error', text: e.response?.data?.message || 'Gửi phiếu thất bại.' })
@@ -86,8 +93,11 @@ export default function StaffImportRequestPage() {
             <input className="form-input" value={form.nhaCungCap} onChange={(e) => setForm({ ...form, nhaCungCap: e.target.value })} placeholder="VD: Công ty Giải Khát Sài Gòn" />
           </div>
           <div>
-            <label className="form-label">Mã đơn giao hàng *</label>
-            <input className="form-input" value={form.maDonGiaoHang} onChange={(e) => setForm({ ...form, maDonGiaoHang: e.target.value })} placeholder="VD: DG-2026-0920" />
+            <label className="form-label">Mã đơn giao hàng (tự tạo)</label>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input className="form-input" value={form.maDonGiaoHang} onChange={(e) => setForm({ ...form, maDonGiaoHang: e.target.value })} placeholder="Tự động tạo khi gửi" />
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setForm({ ...form, maDonGiaoHang: genDeliveryCode() })} title="Sinh mã đơn mới">Tạo mã</button>
+            </div>
           </div>
           <div>
             <label className="form-label">Người giao</label>

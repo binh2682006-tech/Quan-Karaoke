@@ -12,6 +12,7 @@ import com.anh10.karaoke.repository.MasterRepositories.DichVuRepository;
 import com.anh10.karaoke.repository.MasterRepositories.LoaiPhongRepository;
 import com.anh10.karaoke.repository.MasterRepositories.NhomDichVuRepository;
 import com.anh10.karaoke.repository.MasterRepositories.PhongHatRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -118,6 +119,27 @@ public class QuanLyDanhMucService {
         nhatKyService.ghi(user, "SUA_PHONG", "PHONGHAT", maPhong,
                 "Giá: " + giaCu + " -> " + p.getGiaTheoGio() + " | Trạng thái: " + p.getTrangThai());
         return toRoomMap(p);
+    }
+
+    @Transactional
+    public Map<String, Object> xoaPhong(String maPhong, AuthResponse user) {
+        PhongHat p = phongHatRepository.findById(maPhong)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
+                        "Không tìm thấy phòng: " + maPhong));
+        if ("Đang hát".equals(p.getTrangThai())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Phòng " + maPhong + " đang có khách hát, không thể xóa.");
+        }
+        try {
+            phongHatRepository.delete(p);
+            phongHatRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Không thể xóa phòng " + maPhong + " vì đã phát sinh lịch sử đặt phòng/hóa đơn. Vui lòng chuyển phòng sang trạng thái Bảo trì.");
+        }
+        nhatKyService.ghi(user, "XOA_PHONG", "PHONGHAT", maPhong,
+                "Xóa phòng " + p.getTenPhong() + " (" + maPhong + ")");
+        return Map.of("message", "Đã xóa phòng " + maPhong + ".", "maPhong", maPhong);
     }
 
     private void validateRoomNumbers(RoomUpsertRequest req) {
@@ -229,6 +251,23 @@ public class QuanLyDanhMucService {
 
         nhatKyService.ghi(user, "DOI_TRANG_THAI_DV", "DICHVU", maDV, cu + " -> " + moi);
         return toServiceMap(dv);
+    }
+
+    @Transactional
+    public Map<String, Object> xoaDichVu(String maDV, AuthResponse user) {
+        DichVu dv = dichVuRepository.findById(maDV)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
+                        "Không tìm thấy dịch vụ: " + maDV));
+        try {
+            dichVuRepository.delete(dv);
+            dichVuRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Không thể xóa dịch vụ " + maDV + " vì đã phát sinh trong đơn gọi món/phiếu nhập. Vui lòng chuyển sang Ngừng bán.");
+        }
+        nhatKyService.ghi(user, "XOA_DICH_VU", "DICHVU", maDV,
+                "Xóa dịch vụ " + dv.getTenDichVu() + " (" + maDV + ")");
+        return Map.of("message", "Đã xóa dịch vụ " + maDV + ".", "maDichVu", maDV);
     }
 
     private void validateServiceNumbers(ServiceUpsertRequest req) {

@@ -17,7 +17,7 @@ public class CreateImportRequestDto {
     @NotBlank(message = "Nhà cung cấp không được để trống.")
     private String nhaCungCap;
 
-    @NotBlank(message = "Mã đơn giao hàng không được để trống.")
+    /** Tùy chọn: nếu để trống hệ thống tự sinh DG-YYYYMMDD-XXXX */
     private String maDonGiaoHang;
 
     private String nguoiGiao;

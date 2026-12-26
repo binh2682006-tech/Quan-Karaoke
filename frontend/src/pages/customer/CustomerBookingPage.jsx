@@ -94,6 +94,14 @@ export default function CustomerBookingPage() {
       })
       return
     }
+    const startDt = new Date(`${form.ngayHat}T${form.gioBatDau}:00`)
+    if (startDt.getTime() < Date.now() - 5 * 60 * 1000) {
+      setAlert({
+        type: 'danger',
+        text: 'Không thể đặt phòng trong quá khứ. Vui lòng chọn ngày và giờ nhận phòng từ hiện tại trở đi.',
+      })
+      return
+    }
 
     setSearching(true)
     try {
@@ -204,6 +212,7 @@ export default function CustomerBookingPage() {
             <label>Ngày hát <span className="req">*</span></label>
             <input
               type="date"
+              min={todayStr()}
               value={form.ngayHat}
               onChange={(e) => updateField('ngayHat', e.target.value)}
             />

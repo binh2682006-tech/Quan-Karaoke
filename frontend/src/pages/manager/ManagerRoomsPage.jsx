@@ -4,6 +4,14 @@ import { quanLyApi } from '../../api/baoCaoApi.js'
 
 const fmt = (n) => new Intl.NumberFormat('vi-VN').format(Number(n || 0)) + ' đ'
 
+const roomBadgeClass = (status) => {
+  if (status === 'Trống') return 'badge badge-success'
+  if (status === 'Đang hát') return 'badge badge-singing'
+  if (status === 'Đang dọn') return 'badge badge-warning'
+  if (status === 'Bảo trì') return 'badge badge-danger'
+  return 'badge badge-info'
+}
+
 export default function ManagerRoomsPage() {
   const [rooms, setRooms] = useState([])
   const [types, setTypes] = useState([])
@@ -53,6 +61,19 @@ export default function ManagerRoomsPage() {
     }
   }
 
+  const remove = async (r) => {
+    if (!window.confirm(`Xác nhận xóa phòng ${r.maPhong} (${r.tenPhong})?`)) return
+    setMsg(null)
+    try {
+      await quanLyApi.deleteRoom(r.maPhong)
+      if (editing === r.maPhong) setEditing(null)
+      setMsg({ type: 'success', text: `Đã xóa phòng ${r.maPhong}.` })
+      await load()
+    } catch (err) {
+      setMsg({ type: 'error', text: err.response?.data?.message || 'Không thể xóa phòng.' })
+    }
+  }
+
   return (
     <InternalLayout title="Quản lý phòng" subtitle="Danh mục phòng hát: loại phòng, sức chứa, giá giờ & trạng thái bảo trì" allowedRoles={['QUAN_LY']}>
       {msg && <div className={`alert ${msg.type === 'error' ? 'alert-danger' : 'alert-success'}`} style={{ marginBottom: 16 }}>{msg.text}</div>}
@@ -97,8 +118,11 @@ export default function ManagerRoomsPage() {
                 <td>{r.tenLoaiPhong}</td>
                 <td>{r.sucChua} người</td>
                 <td>{fmt(r.giaTheoGio)}</td>
-                <td><span className="badge">{r.trangThai}</span></td>
-                <td><button type="button" className="btn btn-outline btn-sm" onClick={() => { setEditing(r.maPhong); setForm({ maPhong: r.maPhong, tenPhong: r.tenPhong, maLoaiPhong: r.maLoaiPhong, sucChua: r.sucChua, giaTheoGio: r.giaTheoGio, trangThai: r.trangThai }) }}>Sửa</button></td>
+                <td><span className={roomBadgeClass(r.trangThai)}>{r.trangThai}</span></td>
+                <td style={{ display: 'flex', gap: 6 }}>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => { setEditing(r.maPhong); setForm({ maPhong: r.maPhong, tenPhong: r.tenPhong, maLoaiPhong: r.maLoaiPhong, sucChua: r.sucChua, giaTheoGio: r.giaTheoGio, trangThai: r.trangThai }) }}>Sửa</button>
+                  <button type="button" className="btn btn-outline btn-sm" disabled={r.trangThai === 'Đang hát'} style={{ color: 'var(--danger-text)', borderColor: 'rgba(239,68,68,0.35)' }} onClick={() => remove(r)}>Xóa</button>
+                </td>
               </tr>
             ))}
           </tbody>

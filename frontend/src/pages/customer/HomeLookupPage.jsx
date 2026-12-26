@@ -172,11 +172,9 @@ export default function HomeLookupPage() {
     }
   }, [loadCatalog])
 
-  // Hero tự xoay 3 giây. Mỗi khi đổi slide, tạm dừng hoặc bấm thủ công thì bộ đếm đặt lại.
+  // Hero tự xoay 3 giây. Mỗi khi đổi slide, tạm dừng (focus bàn phím) hoặc bấm thủ công thì bộ đếm đặt lại.
   useEffect(() => {
     if (heroPaused) return undefined
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduceMotion) return undefined
     const timer = window.setTimeout(goNextSlide, HERO_INTERVAL)
     return () => window.clearTimeout(timer)
   }, [slideIdx, heroPaused, heroNonce, goNextSlide])
@@ -318,8 +316,6 @@ export default function HomeLookupPage() {
         className="hero-showcase hero-showcase--carousel"
         aria-label="Giới thiệu Karaoke Xuân Huy"
         aria-roledescription="carousel"
-        onMouseEnter={() => setHeroPaused(true)}
-        onMouseLeave={() => setHeroPaused(false)}
         onFocusCapture={handleHeroFocus}
         onBlurCapture={handleHeroBlur}
         onKeyDown={handleHeroKeyDown}

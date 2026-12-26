@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import CustomerLayout from '../../components/layout/CustomerLayout.jsx'
 import { layHoSoGiaoDich, huyPhieuCuaKhach } from '../../api/datPhongApi.js'
 import { fmtKhungGio } from '../../utils/khungGio.js'
-import { AlertCircle, CheckCircle2, CalendarDays, GlassWater, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, CalendarDays, Clock, Mic, X } from 'lucide-react'
 
 function fmtMoney(value) {
   return `${Math.round(Number(value || 0)).toLocaleString('vi-VN')} đ`
@@ -148,23 +148,41 @@ export default function CustomerHistoryPage() {
           </div>
 
           {phienDangHat.length > 0 && (
-            <div className="alert alert-info" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
-              <GlassWater size={18} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: 2 }} />
-              <div style={{ flex: 1 }}>
-                <div style={{ marginBottom: 4, fontWeight: 600 }}>Trạng thái: Đang hát</div>
-                {phienDangHat.map((p) => (
-                  <div key={p.maPhienCode} style={{ marginBottom: 6 }}>
-                    <strong>Phòng của bạn đang hát: {p.maPhong} — {p.tenPhong}</strong>
-                    <span> • Mã phiên phòng cho bạn đi cùng gọi món: </span>
-                    <code>{p.maPhienCode}</code>
-                    <span className="text-muted"> (vào {fmtGio(p.gioVao)})</span>
-                  </div>
-                ))}
-                <Link to="/khach-goi-dich-vu" className="btn btn-primary btn-sm" style={{ marginTop: 4 }}>
-                  Gọi dịch vụ ngay
-                </Link>
+            <section className="singing-now" aria-label="Phòng đang hát">
+              <div className="singing-now-head">
+                <span className="badge badge-singing">
+                  <span className="singing-now-dot" aria-hidden="true" />
+                  Đang hát
+                </span>
+                <span className="singing-now-heading">Phòng của bạn đang hát</span>
               </div>
-            </div>
+              {phienDangHat.map((p) => (
+                <div key={p.maPhienPhong || p.maPhienCode} className="singing-now-row">
+                  <div className="singing-now-icon" aria-hidden="true">
+                    <Mic size={24} strokeWidth={1.75} />
+                  </div>
+                  <div className="singing-now-body">
+                    <div className="singing-now-room">
+                      <span className="singing-now-code">{p.maPhong}</span>
+                      <span className="singing-now-name">{p.tenPhong}</span>
+                    </div>
+                    <div className="singing-now-meta">
+                      <span className="singing-now-time">
+                        <Clock size={14} strokeWidth={1.75} aria-hidden="true" />
+                        Vào lúc {fmtGio(p.gioVao)}
+                      </span>
+                      <span>
+                        Mã phiên phòng: <code className="singing-now-session">{p.maPhienCode}</code>
+                        <span className="singing-now-note"> — đưa cho bạn đi cùng để gọi món</span>
+                      </span>
+                    </div>
+                  </div>
+                  <Link to="/khach-goi-dich-vu" className="btn btn-primary singing-now-cta">
+                    Gọi dịch vụ ngay
+                  </Link>
+                </div>
+              ))}
+            </section>
           )}
 
           <div className="card">

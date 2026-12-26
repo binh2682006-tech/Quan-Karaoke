@@ -59,6 +59,19 @@ export default function ManagerServicesPage() {
     }
   }
 
+  const remove = async (s) => {
+    if (!window.confirm(`Xác nhận xóa dịch vụ ${s.maDichVu} (${s.tenDichVu})?`)) return
+    setMsg(null)
+    try {
+      await quanLyApi.deleteService(s.maDichVu)
+      if (editing === s.maDichVu) setEditing(null)
+      setMsg({ type: 'success', text: `Đã xóa dịch vụ ${s.maDichVu}.` })
+      await load()
+    } catch (e) {
+      setMsg({ type: 'error', text: e.response?.data?.message || 'Không thể xóa dịch vụ.' })
+    }
+  }
+
   return (
     <InternalLayout title="Quản lý dịch vụ" subtitle="Danh mục thực đơn: thêm mới, sửa giá bán & mở bán / ngừng bán" allowedRoles={['QUAN_LY']}>
       {msg && <div className={`alert ${msg.type === 'error' ? 'alert-danger' : 'alert-success'}`} style={{ marginBottom: 16 }}>{msg.text}</div>}
@@ -107,6 +120,7 @@ export default function ManagerServicesPage() {
                 <td style={{ display: 'flex', gap: 6 }}>
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => { setEditing(s.maDichVu); setForm({ tenDichVu: s.tenDichVu, maNhomDV: s.maNhomDV, donGiaBan: s.donGiaBan, soLuongTon: s.soLuongTon, trangThai: s.trangThai }) }}>Sửa</button>
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => toggle(s)}>{s.trangThai === 'Đang bán' ? 'Ngừng bán' : 'Mở bán'}</button>
+                  <button type="button" className="btn btn-outline btn-sm" style={{ color: 'var(--danger-text)', borderColor: 'rgba(239,68,68,0.35)' }} onClick={() => remove(s)}>Xóa</button>
                 </td>
               </tr>
             ))}

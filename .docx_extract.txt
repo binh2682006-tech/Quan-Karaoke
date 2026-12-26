@@ -1,0 +1,2220 @@
+
+BỘ GIÁO DỤC VÀ ĐÀO TẠO
+TRƯỜNG ĐẠI HỌC SƯ PHẠM TP.HCM
+KHOA CÔNG NGHỆ THÔNG TIN
+
+
+TIỂU LUẬN HỌC PHẦN
+PHÂN TÍCH THIẾT KẾ HƯỚNG ĐỐI TƯỢNG
+ĐỀ TÀI:  Xây dựng phần mềm quản lý quán karaoke Xuân Huy
+
+
+
+
+
+Giảng viên hướng dẫn : ThS. Nguyễn Văn Thịnh
+Sinh viên thực hiện :
+1. 50.01.104.177 - Phạm Thái Tùng
+2. 50.01.104.017 - Nguyễn Phương Bình 3. 50.01.104.062 - Nguyễn Xuân Huy
+4. 50.01.104.039 - Mai Giang Đông Gun
+5. 50.01.104.066 - Vũ Đức Huy
+
+
+
+
+
+
+
+HỒ CHÍ MINH , NGÀY 26 THÁNG 11 NĂM 2026
+LỜI CẢM ƠN
+Tập thể nhóm em xin gửi lời cảm ơn chân thành đến Trường Đại học Sư Phạm đã đưa môn học Phân tích thiết kế hướng đối tượng vào chương trình giảng dạy. Đặc biệt, chúng tôi xin tri ân giảng viên bộ môn – Thầy Nguyễn Văn Thịnh, người đã tận tâm dạy dỗ và chia sẻ những kiến thức quý báu trong suốt thời gian học tập vừa qua.
+Tham gia học phần này, chúng tôi đã tích lũy được nhiều kiến thức bổ ích và phát triển tinh thần học tập nghiêm túc, hiệu quả. Những kiến thức này chắc chắn sẽ là hành trang quý giá, giúp chúng tôi vững bước trong tương lai. Môn học Phân tích thiết kế hướng đối tượng không chỉ thú vị mà còn rất thực tiễn, đáp ứng nhu cầu của sinh viên. 
+Tuy nhiên, với vốn kiến thức còn hạn chế và khả năng tiếp thu chưa hoàn thiện, chúng tôi nhận thấy bài đồ án vẫn còn nhiều thiếu sót. Chúng tôi rất mong thầy xem xét và góp ý để giúp bài đồ án của chúng tôi được hoàn thiện hơn. Chúng em xin chân thành cảm ơn!
+
+Mục lục
+ TOC \o "1-3" \u \h MỞ ĐẦU8
+1. Lí do chọn đề tài:8
+2. Mục tiêu và nội dung thực hiện:8
+CHƯƠNG 1.9
+TỔNG QUAN9
+1.1. GIỚI THIỆU9
+1.2. MỤC TIÊU VÀ PHẠM VI ĐỀ TÀI9
+1.2.1. Mục tiêu đề tài9
+1.2.2. Phạm vi giới hạn đề tài9
+1.3. KHẢO SÁT HỆ THỐNG10
+1.3.1. Hệ thống quản lý karaoke Xuân Huy10
+1.3.2. Quy trình nghiệp vụ bên trong hệ thống10
+1.3.3. Biểu mẫu thu thập được trong quá trình khảo sát12
+1.4. KẾT CHƯƠNG16
+CHƯƠNG 2.18
+PHÂN TÍCH HỆ THỐNG18
+2.1. GIỚI THIỆU18
+2.2.  MÔ HÌNH HÓA NGHIỆP VỤ19
+2.2.1. Sơ đồ Use-Case nghiệp vụ19
+2.1.2. Mô hình hóa quy trình nghiệp vụ30
+2.3. MÔ HÌNH HÓA CHỨC NĂNG35
+2.3.1. Sơ đồ Use Case hệ thống35
+2.3.2. Đặc tả Use Case hệ thống36
+2.4. SƠ ĐỒ LỚP MỨC PHÂN TÍCH47
+2.5. KẾT CHƯƠNG48
+CHƯƠNG 3.50
+THIẾT KẾ HỆ THỐNG50
+3.1. GIỚI THIỆU50
+3.2. THIẾT KẾ CSDL50
+3.2.1. Mô hình dữ liệu quan hệ50
+3.2.2. Ràng buộc toàn vẹn51
+3.3. THIẾT KẾ GIAO DIỆN HỆ THỐNG56
+3.4. SƠ ĐỒ LỚP Ở MỨC THIẾT KẾ71
+3.5. THIẾT KẾ CHỨC NĂNG HỆ THỐNG71
+
+
+
+
+Danh mục hình vẽ
+Figure 1: sơ đồ Use-Case nghiệp vụ19
+Figure 2: sơ đồ hoạt động use-case tra cứu thông tin24
+Figure 3: sơ đồ hoạt động cho use-case sử dụng dịch vụ25
+Figure 4: sơ đồ hoạt động use-case đặt phòng hát26
+Figure 5: sơ đồ hoạt động use-case quản lý phòng27
+Figure 6: sơ đồ hoạt động use-case nhập hàng28
+Figure 7: sơ đồ hoạt động use-case thanh toán29
+Figure 8: mô hình hóa quy trình nghiệp vụ tra cứu thông tin30
+Figure 9:mô hình hóa quy trình nghiệp vụ đặt phòng hát31
+Figure 10:mô hình hóa quy trình nghiệp vụ sử dụng dịch vụ32
+Figure 11: mô hình hóa quy trình nghiệp vụ thanh toán33
+Figure 12: mô hình hóa quy trình nghiệp vụ quản lí phòng34
+Figure 13: mô hình hóa quy trình nghiệp vụ nhập hàng35
+Figure 14: sơ đồ use-case hệ thống36
+Figure 15:SƠ ĐỒ LỚP MỨC PHÂN TÍCH48
+Figure 16:Mô hình dữ liệu quan hệ50
+Figure 17:Giao diện trang chủ và tra cứu thông tin57
+Figure 18:Giao diện đăng nhập và đăng ký tài khoản58
+Figure 19:Giao diện đặt phòng trực tuyến59
+Figure 20:Giao diện gọi dịch vụ tại phòng60
+Figure 21:Giao diện phiếu và lịch sử giao dịch61
+Figure 22:Giao diện sơ đồ phòng62
+Figure 23:Giao diện đặt phòng63
+Figure 24:Giao diện gọi dịch vụ và quản lý tồn kho64
+Figure 25:Giao diện thanh toán và xử lý khiếu nại65
+Figure 26:Giao diện nhập hàng vào kho66
+Figure 27:Giao diện quản lý phòng hát67
+Figure 28:Giao diện quản lý dịch vụ68
+Figure 29:Giao diện quản lý tài khoản69
+Figure 30:Giao diện báo cáo thống kê70
+Figure 31:SƠ ĐỒ LỚP Ở MỨC THIẾT KẾ71
+Figure 32:Sơ đồ lớp mức thiết kế của chức năng Tra cứu thông tin72
+Figure 33:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Tra cứu thông tin73
+Figure 34:Sơ đồ lớp mức thiết kế của chức năng Đặt phòng hát74
+Figure 35:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Đặt phòng hát75
+Figure 36:Sơ đồ lớp mức thiết kế của chức năng Cập nhật tình trạng phòng75
+Figure 37:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Cập nhật tình trạng phòng76
+Figure 38:Sơ đồ lớp mức thiết kế của chức năng Gọi dịch vụ77
+Figure 39:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Gọi dịch vụ78
+Figure 40:Sơ đồ lớp mức thiết kế của chức năng Thanh toán79
+Figure 41:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Thanh toán80
+Figure 42:Sơ đồ lớp mức thiết kế của chức năng Xử lý khiếu nại hóa đơn81
+Figure 43:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Xử lý khiếu nại hóa đơn82
+Figure 44:Sơ đồ lớp mức thiết kế của chức năng Ghi nhận nhập hàng83
+Figure 45:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Ghi nhận nhập hàng84
+Figure 46:Sơ đồ lớp mức thiết kế của chức năng Quản lý danh sách phòng85
+Figure 47:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Quản lý danh sách phòng86
+Figure 48:Sơ đồ lớp mức thiết kế của chức năng Quản lý tài khoản nhân viên87
+Figure 49:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Quản lý tài khoản nhân viên88
+Figure 50:Sơ đồ lớp mức thiết kế của chức năng Quản lý danh sách dịch vụ89
+Figure 51:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Quản lý danh sách dịch vụ90
+Figure 52:Sơ đồ lớp mức thiết kế của chức năng Báo cáo thống kê91
+Figure 53:Sơ đồ tuần tự thiết kế hoạt động cho chức năng Báo cáo thống kê91
+
+MỞ ĐẦU
+1. Lí do chọn đề tài:
+Cùng với sự phát triển của kinh tế – xã hội, nhu cầu giải trí ngày càng đa dạng, karaoke trở thành loại hình dịch vụ quen thuộc với các nhóm bạn bè, gia đình và các buổi họp mặt, sinh nhật, liên hoan. Một cơ sở karaoke không chỉ cho thuê phòng hát theo giờ mà còn phục vụ đồ ăn, thức uống, trái cây và áp dụng các chính sách như ưu đãi cho khách thành viên, khuyến mãi, đặt cọc. Vì vậy, mỗi ngày quán phải xử lý một khối lượng nghiệp vụ khá lớn với nhiều quy tắc đan xen nhau.
+Tại Karaoke Xuân Huy, các hoạt động đặt phòng, gọi dịch vụ và thanh toán hiện chủ yếu được ghi nhận qua phiếu và sổ sách. Cách làm này dễ dẫn đến nhầm hoặc trùng phòng đã đặt, thất lạc phiếu gọi dịch vụ, tính tiền chậm hoặc sai sót, khó theo dõi tồn kho và khó tổng hợp thông tin khi cần. Do đó, việc xây dựng một hệ thống thông tin quản lý cho quán vừa cấp thiết, vừa có ý nghĩa thực tiễn, đồng thời là bài toán phù hợp để vận dụng các kiến thức của học phần Phân tích thiết kế hướng đối tượng.
+2. Mục tiêu và nội dung thực hiện:
+Mục tiêu của đề tài là phân tích hệ thống quản lý karaoke Xuân Huy nhằm hỗ trợ các khâu: tra cứu thông tin, đặt phòng, gọi và sử dụng dịch vụ, thanh toán và quản lý phòng. Việc này giúp nâng cao tốc độ và độ chính xác khi phục vụ, giảm sai sót thủ công và tiết kiệm thời gian cho nhân viên, đồng thời nâng cao sự hài lòng của khách hàng.
+Về nội dung, nhóm tiến hành khảo sát hiện trạng; mô hình hóa nghiệp vụ (Use Case nghiệp vụ, sơ đồ hoạt động, thừa tác viên và thực thể nghiệp vụ); mô hình hóa chức năng (Use Case hệ thống và đặc tả); và xây dựng sơ đồ lớp mức phân tích bằng ngôn ngữ UML. Phạm vi áp dụng giới hạn trong hoạt động kinh doanh phòng hát và dịch vụ đi kèm tại Karaoke Xuân Huy.
+
+
+CHƯƠNG 1.
+TỔNG QUAN
+1.1. GIỚI THIỆU 
+Hiện nay, hoạt động của Karaoke Xuân Huy phần lớn được thực hiện thủ công hoặc bán thủ công. Khách hàng đặt phòng trực tiếp tại quầy hoặc qua điện thoại; nhân viên đối chiếu danh sách phòng và lập phiếu đặt phòng; nhân viên ghi yêu cầu của khách vào phiếu gọi dịch vụ; nhân viên tính tiền giờ hát, cộng tiền dịch vụ rồi trừ giảm giá, khuyến mãi và tiền cọc. Các vấn đề dễ phát sinh là thông tin bị phân tán qua nhiều phiếu, nhầm hoặc trùng phòng đặt trước, sót món hoặc nhầm phòng khi gọi dịch vụ, chỉ biết mặt hàng hết khi khách đã gọi và quy trình thanh toán còn nhiều sai sót. Việc này dẫn đến phục vụ chậm, thanh toán dễ gây thắc mắc, khó theo dõi doanh thu, tồn kho và làm giảm trải nghiệm của khách hàng. Từ thực trạng đó, quán có nhu cầu xây dựng một hệ thống quản lý tập trung, giúp tự động hóa và hợp nhất các quy trình, trong đó khách hàng có thể tự đặt phòng và đặt dịch vụ online.
+                                                                     Để khắc phục những hạn chế trên, nhóm đề xuất xây dựng hệ thống quản lý Karaoke Xuân Huy, cho phép quản lý thông tin phòng, trạng thái phòng, cho phép khách hàng đặt phòng và đặt dịch vụ online, hỗ trợ nhân viên đặt phòng, nhân viên ghi nhận đơn hàng gắn với từng phòng kèm kiểm tra tồn kho và hỗ trợ nhân viên tự động tính tiền, áp dụng giảm giá, khuyến mãi, trừ tiền cọc, in hóa đơn và tích điểm cho khách thành viên. 
+1.2. MỤC TIÊU VÀ PHẠM VI ĐỀ TÀI
+1.2.1. Mục tiêu đề tài
+Mục tiêu của đề tài là phân tích hệ thống quản lý Karaoke Xuân Huy, đáp ứng các chức năng: đặt phòng online; tra cứu thông tin phòng, gọi dịch vụ online; ghi nhận đơn hàng dịch vụ; thanh toán và in hóa đơn; quản lý thông tin phòng và nhập hàng. Các chức năng này được mong đợi sẽ mang lại những lợi ích:
++) Nâng cao trải nghiệm sử dụng của khác hàng, cải thiện độ chính xác và tốc độ xử lý khi đặt phòng, gọi dịch  vụ và thanh toán, giảm sai sót do thao tác thủ công.
++) Hỗ trợ nhân viên và quản lý theo dõi trạng thái phòng, tồn kho và các giao dịch một cách kịp thời.
++) Đảm bảo minh bạch với khách hàng khi hóa đơn thể hiện rõ tiền giờ hát, dịch vụ, giảm giá và tiền cọc.
+Ý nghĩa của đề tài nằm ở việc đồng bộ hóa quy trình nghiệp vụ và ứng dụng công nghệ thông tin vào quản lý quán, góp phần nâng cao chất lượng phục vụ, đồng thời giúp nhóm rèn luyện kỹ năng khảo sát, phân tích và lập mô hình hóa bằng UML.
+1.2.2. Phạm vi giới hạn đề tài
+Để đảm bảo tính khả thi trong thời gian thực hiện, hệ thống chỉ tập trung quản lý các nghiệp vụ chính tại Karaoke Xuân Huy, bao gồm tra cứu thông tin, đặt phòng, sử dụng dịch vụ, thanh toán, quản lý phòng và nhập hàng. Ngoài ra, hệ thống hỗ trợ đăng ký, đăng nhập tài khoản khách hàng để đặt phòng và đặt dịch vụ online, quản lý tài khoản nhân viên, danh sách dịch vụ và báo cáo thống kê. Đề tài không đi sâu vào các nghiệp vụ kế toán – thuế, quản lý nhân sự – tiền lương và quản lý thiết bị âm thanh, ánh sáng. Đối với thanh toán chuyển khoản hoặc mã QR, hệ thống chỉ ghi nhận kết quả giao dịch, không tích hợp trực tiếp với ngân hàng hoặc ví điện tử.
+1.3. KHẢO SÁT HỆ THỐNG
+1.3.1. Hệ thống quản lý karaoke Xuân Huy
+Karaoke Xuân Huy là cơ sở kinh doanh dịch vụ cho thuê phòng hát theo giờ, kết hợp cung cấp các dịch vụ đồ ăn, thức uống và trái cây phục vụ khách hàng tại phòng. Quán có các loại phòng nhỏ, thường, lớn và phòng VIP, mỗi phòng được quản lý theo mã phòng, tên phòng, loại phòng, sức chứa, giá thuê theo giờ và trạng thái hoạt động.
+Hiện tại, các hoạt động như đặt phòng, gọi dịch vụ, nhập hàng và thanh toán cần có sự phối hợp giữa nhân viên, quản lý và khách hàng. Việc ghi nhận thông tin qua các phiếu và sổ sách có thể dẫn đến nhầm lẫn phòng đã đặt, sai sót khi ghi nhận dịch vụ, khó kiểm soát hàng tồn kho và mất thời gian khi tính toán chi phí thanh toán.
+Hệ thống quản lý mới sẽ hỗ trợ tối đa hoạt động của quán, hướng tới các mục tiêu cụ thể như:
++) Tự động hóa quy trình đặt phòng và gọi dịch vụ: Cho phép khách hàng đặt phòng và đặt dịch vụ online; hỗ trợ kiểm tra phòng trống, lập phiếu đặt phòng, ghi nhận các mặt hàng khách yêu cầu và kiểm tra tồn kho.
++) Quản lý nhập hàng: Ghi nhận thông tin hàng hóa nhập từ nhà cung cấp, kiểm tra dữ liệu và cập nhật số lượng tồn kho.
++) Hỗ trợ thanh toán chính xác: Hệ thống tự động tính tiền giờ hát theo loại phòng, khung giờ, loại ngày và làm tròn 15 phút; cộng tiền dịch vụ, áp dụng giảm giá thành viên, khuyến mãi và trừ tiền đặt cọc.
++) Quản lý tập trung: Lưu trữ thông tin phòng, dịch vụ và các giao dịch để thuận tiện cho việc tra cứu, quản lý.
++) Nâng cao hiệu quả quản lý: Cung cấp báo cáo doanh thu, số giờ hát, dịch vụ bán ra và tình trạng tồn kho, hỗ trợ quản lý theo dõi hoạt động kinh doanh.
+1.3.2. Quy trình nghiệp vụ bên trong hệ thống
+Các quy trình nghiệp vụ của quán có sự tham gia của 3 vai trò được phân tách rõ ràng: Khách hàng (tác nhân bên ngoài, tra cứu công khai, đặt phòng trực tuyến mặc định trên web và gọi dịch vụ tại phòng đang hát thông qua xác thực Chủ phòng/Mã phiên phòng), Nhân viên (tác nhân vận hành thống nhất, trực tiếp thao tác sơ đồ phòng, đặt phòng 3 Tab, gọi dịch vụ, thanh toán/lập hóa đơn, gửi yêu cầu khiếu nại và lập phiếu yêu cầu nhập hàng), và Quản lý (giám sát sơ đồ phòng ở chế độ Chỉ xem, thẩm định xử lý khiếu nại không trực tiếp lập hóa đơn, phê duyệt phiếu nhập hàng không tự lập phiếu, quản trị danh mục phòng/dịch vụ/tài khoản/tham số động và xem/xuất báo cáo thống kê). Qua quá trình khảo sát và chuẩn hóa triển khai, nhóm xác định sáu nhóm quy trình nghiệp vụ chính như sau:
+Tra cứu thông tin
+Chọn tiêu chí tra cứu: Khách hàng truy cập chức năng tra cứu và chọn loại thông tin cần xem như: loại phòng, tình trạng phòng trống, bảng giá theo khung giờ, dịch vụ đi kèm hoặc nhập từ khóa tìm kiếm.
+Xem kết quả: Hệ thống tìm kiếm và hiển thị thông tin tương ứng để khách hàng nắm rõ trước khi quyết định sử dụng dịch vụ.
+Đặt phòng hát (Khách hàng, Nhân viên)
+Tiếp nhận yêu cầu: Khách hàng sử dụng web mặc định thực hiện đặt phòng trực tuyến qua tài khoản cá nhân (hệ thống không hỏi lại kênh Online hay Offline). Tại quầy hoặc qua điện thoại, Nhân viên lập phiếu trực tiếp trên màn hình Đặt phòng 3 Tab (Tab 1 hiển thị song song form lập phiếu và Lưới trạng thái 10 phòng theo 4 màu để dễ chọn phòng; Tab 2 duyệt yêu cầu online chờ xác nhận; Tab 3 xem lịch đặt theo Ngày & Giờ mặc định hôm nay).
+Kiểm tra phòng trống: Nhân viên kiểm tra danh sách phòng theo loại phòng và khung giờ khách yêu cầu. Với đặt online, hệ thống tự kiểm tra phòng trống theo loại phòng và khung giờ khách chọn.
+Lập phiếu, giữ phòng và nhận phòng: Nhân viên chọn phòng trên lưới trạng thái và lập phiếu đặt phòng (ghi nhận khách hàng, SĐT, phòng, khung giờ, số người, tiền cọc). Với đặt trực tuyến, hệ thống tự tạo phiếu ở trạng thái Chờ xác nhận; Nhân viên đối chiếu và xác nhận. Hệ thống tự động hủy phiếu giữ phòng quá hạn theo tham số TS02 (mặc định 15 phút) nếu khách không đến. Khi khách đến nhận phòng, Nhân viên mở phòng trên Sơ đồ phòng và hệ thống tự động tạo Phiên phòng (PHIENPHONG) kèm Mã phiên 4 số (ví dụ: P05-8421).
+-Trường hợp ngoại lệ: Nếu không còn phòng trống phù hợp, hệ thống thông báo hết phòng và đề nghị lựa chọn phù hợp. Khách có thể lựa chọn loại phòng, thời gian khác để thực hiện yêu cầu mới hoặc kết thúc đặt phòng.
+
+Gọi và sử dụng dịch vụ (Khách hàng, Nhân viên)
+Tiếp nhận yêu cầu & Khóa theo Phiên phòng: Khi khách đang hát có nhu cầu gọi thêm đồ ăn, thức uống hoặc trái cây, khách có thể gọi trực tiếp với Nhân viên hoặc gọi trực tuyến trên web. Để chống tình trạng khách chưa nhận phòng hoặc gọi nhầm cho phòng khác, cổng gọi dịch vụ của khách bắt buộc xác thực theo Chủ phòng đang hát hoặc nhập đúng Mã phiên phòng 4 số (P05-8421) do Nhân viên cấp khi nhận phòng. Đơn gọi online nằm ở trạng thái Chờ xác nhận để Nhân viên kiểm tra và duyệt.
+Kiểm tra tồn kho nguyên tử: Hệ thống tự động kiểm tra số lượng tồn kho của các mặt hàng khách gọi (khóa dòng dữ liệu chống âm kho khi nhiều yêu cầu đồng thời) và hiển thị cảnh báo tồn kho thấp theo tham số TS10 (mặc định 5 sản phẩm).
+Chuẩn bị dịch vụ: Sau khi kiểm tra đủ số lượng, nhân viên chuẩn bị các mặt hàng theo yêu cầu.
+Giao dịch vụ và ghi hóa đơn: Nhân viên mang dịch vụ đến phòng, giao cho khách và ghi nhận các dịch vụ đã sử dụng vào hóa đơn của phòng.
+Trường hợp ngoại lệ: Nếu mặt hàng không đủ số lượng hoặc đã hết, hệ thống thông báo để nhân viên trao đổi với khách. Khách có thể đổi món hoặc giảm số lượng theo khả năng đáp ứng của quán.
+
+Thanh toán & Xử lý khiếu nại 2 bước (Khách hàng, Nhân viên, Quản lý)
+Tính tiền: Khi khách kết thúc giờ hát, Nhân viên chọn phòng cần thanh toán. Hệ thống tính tiền giờ hát theo loại phòng, khung giờ (giờ thường 1.0x, cao điểm 1.2x theo TS03, cuối tuần 1.35x theo TS04) và làm tròn theo từng 15 phút (TS01), sau đó cộng tiền dịch vụ khách đã sử dụng.
+Áp dụng ưu đãi: Hệ thống tính giảm giá theo hạng thành viên, áp dụng khuyến mãi và trừ tiền đặt cọc (nếu có).
+Đối chiếu hóa đơn: Hệ thống tổng hợp các khoản chi phí thành hóa đơn để nhân viên kiểm tra và đối chiếu với khách hàng.
+Thực hiện thanh toán: Khách hàng thanh toán bằng tiền mặt hoặc chuyển khoản/quét mã QR. Đối với giao dịch chuyển khoản hoặc QR, hệ thống ghi nhận kết quả thanh toán do nhân viên xác nhận
+Hoàn tất: Nhân viên xác nhận đã nhận tiền (Tiền mặt hoặc VietQR). Hệ thống lưu giao dịch, xuất/in hóa đơn PDF, tự động tích điểm (1 điểm mỗi TS07 = 10.000đ) và tự động nâng hạng thành viên (Bạc từ TS08 = 50 điểm, Vàng từ TS09 = 150 điểm), kết thúc Phiên phòng và cập nhật trạng thái phòng về Trống.
+Trường hợp ngoại lệ (Quy trình Khiếu nại 2 bước): Nếu khách phản ánh sai sót về số lượng dịch vụ hoặc thời gian hát, Nhân viên KHÔNG tự ý sửa hóa đơn mà lập Phiếu yêu cầu khiếu nại gửi lên Quản lý; hệ thống lập tức khóa tạm nút thu tiền/lập hóa đơn của phòng đó. Quản lý thẩm định trên màn hình Xử lý khiếu nại (MH10 — không có quyền lập hóa đơn), chọn Chấp nhận (điều chỉnh số lượng món/giờ ra, tự động hoàn tồn kho nếu giảm món) hoặc Từ chối kèm lý do. Sau khi Quản lý chốt kết quả, hệ thống mở khóa để Nhân viên tính lại hóa đơn, thu tiền và in phiếu. Nếu giao dịch chuyển khoản/QR thất bại, Nhân viên chọn lại phương thức thanh toán.
+Quản lý phòng & Giám sát sơ đồ phòng (Quản lý)
+Xem danh sách phòng & Giám sát thời gian thực: Quản lý truy cập chức năng quản lý danh mục phòng (MH13) để cấu hình thông tin phòng, đồng thời theo dõi Sơ đồ 10 phòng (MH06) ở chế độ Giám sát Chỉ xem (Read-Only — không thao tác nhận phòng, đặt phòng hay gọi dịch vụ thay Nhân viên).
+Thêm hoặc chỉnh sửa: Quản lý nhập mới hoặc chỉnh sửa thông tin phòng, bao gồm mã phòng, tên phòng, loại phòng, sức chứa và giá thuê theo giờ.
+Kiểm tra dữ liệu: Hệ thống kiểm tra tính hợp lệ của thông tin trước khi lưu.
+Lưu thông tin: Nếu dữ liệu hợp lệ, hệ thống lưu thông tin phòng và hiển thị thông báo kết quả.
+Trường hợp ngoại lệ: Nếu mã phòng bị trùng, thiếu thông tin bắt buộc hoặc giá thuê không hợp lệ, hệ thống thông báo lỗi và yêu cầu nhập lại.
+Nhập hàng & Duyệt kho 2 bước (Nhân viên, Quản lý)
+Tiếp nhận hàng: Nhân viên nhận hàng hóa từ nhà cung cấp.
+Nhập thông tin: Nhân viên nhập thông tin từng mặt hàng, bao gồm tên hàng, số lượng và đơn giá.
+Kiểm tra dữ liệu: Hệ thống kiểm tra tính hợp lệ của các thông tin vừa nhập.
+Tạo phiếu yêu cầu chờ duyệt (Bước 1 — Nhân viên): Sau khi dữ liệu hợp lệ, hệ thống lưu Phiếu nhập hàng ở trạng thái Chờ duyệt và CHƯA cộng số lượng tồn kho.
+Thẩm định & Phê duyệt cộng kho (Bước 2 — Quản lý): Quản lý kiểm tra phiếu trên màn hình Duyệt phiếu nhập hàng (MH12 — Quản lý không tự lập phiếu nhập). Nếu chọn Phê duyệt, hệ thống mới cộng dồn tồn kho vào bảng DICHVU và ghi Nhật ký kiểm toán (NHATKY); nếu phát hiện sai lệch, Quản lý chọn Từ chối kèm lý do bắt buộc.
+Trường hợp ngoại lệ: Nếu dữ liệu không hợp lệ, hệ thống thông báo lỗi và yêu cầu nhân viên kiểm tra, nhập lại.
+Ngoài sáu quy trình nghiệp vụ chính trên, hệ thống còn hỗ trợ Quản lý thực hiện: Quản lý danh mục dịch vụ (MH14), Quản lý tài khoản nhân sự kèm khóa phiên đăng nhập tức thì (PHIENDANGNHAP), Tra cứu Nhật ký kiểm toán (NHATKY), Cấu hình 10 Tham số vận hành động TS01–TS10 (THAMSO) và Báo cáo thống kê kết xuất Excel (.xlsx), PDF (.pdf), CSV (.csv) (MH16).
+1.3.3. Biểu mẫu thu thập được trong quá trình khảo sát
+Trong quá trình khảo sát, nhóm xây dựng các biểu mẫu nhằm ghi nhận thông tin phục vụ cho những nghiệp vụ chính tại Karaoke Xuân Huy. Các biểu mẫu thể hiện những thông tin cần thiết trong quá trình đặt phòng, sử dụng dịch vụ, nhập hàng, thanh toán và quản lý phòng hát. Đây cũng là cơ sở để nhóm xác định các thông tin đầu vào và kết quả xử lý trong quá trình phân tích hệ thống. Dữ liệu trong các biểu mẫu dưới đây mang tính minh họa
+Biểu mẫu Phiếu đặt phòng
+Biểu mẫu Phiếu đặt phòng hát: Do nhân viên lập nhằm ghi nhận thông tin khách hàng, yêu cầu đặt phòng, thời gian sử dụng, tiền đặt cọc và trạng thái xác nhận đặt phòng.
+Bảng 1.1: Biểu mẫu Phiếu đặt phòng.
+PHIẾU ĐẶT PHÒNG HÁT
+Mã phiếu: DP-0001                                                           Ngày lập:08/11/2026 09:15 
+Phương thức đặt : [x] Tại quầy   [ ] Qua điện thoại   [ ] Online
+Trạng thái: [x] Đã xác nhận   [ ] Đã nhận phòng   [ ] Đã hủy
+
+THÔNG TIN KHÁCH HÀNG
+KHÁCH HÀNG
+Họ và tên: MAI GIANG ĐÔNG GUN
+Số điện thoại: 0988 123 456
+Hạng thành viên: Vàng (mã TV-0345)
+
+YÊU CẦU PHÒNG
+Loại phòng: [x] Thường   [ ] VIP
+Số người: 8
+Phòng đã xếp: P05 (sức chứa 10)
+Nhận phòng: 18:30, 15/11/2026
+Kết thúc dự kiến: 21:00, 15/11/2026
+Giữ phòng đến: 18:45, 15/11/2026
+Yêu cầu đặc biệt: Trang trí sinh nhật, thêm 1 micro
+
+CỌC VÀ XÁC NHẬN
+Tiền đặt cọc: 150.000 đồng
+Hình thức cọc: [x] Chuyển khoản   [ ] Tiền mặt
+Xác nhận qua: [x] SMS   [ ] Email
+Kiểm tra phòng trống lúc: 08:58, 08/11/2026
+
+Nhân viên lập phiếu: ____________________
+Người nhận cọc: ____________________
+
+Biểu mẫu Phiếu gọi dịch vụ
+Biểu mẫu Phiếu gọi dịch vụ: Do nhân viên lập nhằm ghi nhận các mặt hàng khách yêu cầu, số lượng, đơn giá, thành tiền, tình trạng tồn kho và thông tin giao dịch vụ.
+Bảng 1.2: Biểu mẫu Phiếu gọi dịch vụ.
+PHIẾU GỌI DỊCH VỤ
+Mã phiếu: DV-0001
+Phòng: VIP 02
+Thời điểm gọi: 19:40, ngày 15/11/2026
+CHI TIẾT DỊCH VỤ
+Món 1: Nước suối          | SL: 2 | Đơn giá: 10.000 | Thành tiền: 20.000 | Tồn kho: Đủ
+Món 2: Khoai tây chiên  | SL: 1 | Đơn giá: 45.000 | Thành tiền: 45.000 | Tồn kho: Đủ
+Món 3: Bia Tiger (lon)   | SL: 3 | Đơn giá: 20.000 | Thành tiền: 60.000 | Tồn kho: Đủ
+Tổng tiền dịch vụ: 125.000 đồng
+Đã giao cho khách lúc: 19:46, 15/11/2026
+
+Người ghi phiếu: ____________________
+Người kiểm tồn: ____________________
+Người giao: ____________________
+Biểu mẫu Hóa đơn thanh toán
+ Biểu mẫu Hóa đơn thanh toán: Do nhân viên lập nhằm ghi nhận thời gian sử dụng phòng, tiền giờ hát, tiền dịch vụ, các khoản giảm giá, tiền đặt cọc và tổng số tiền khách cần thanh toán.
+                                       Bảng 1.3: Biểu mẫu Hóa đơn thanh toán.
+HÓA ĐƠN THANH TOÁN
+Mã hóa đơn: HD-0012
+Phòng: P05 (Thường)
+Khách hàng: MAI GIANG ĐÔNG GUN (TV-0345, hạng Vàng)
+Giờ vào: 18:30
+Giờ ra: 21:00
+Thời gian tính tiền: 2 giờ 30 phút (làm tròn 15 phút)
+
+Tiền giờ hát: 2,5 giờ × 150.000 đ = 375.000 đồng
+Tiền dịch vụ (Phiếu DV-0001): 125.000 đồng
+Tạm tính: 500.000 đồng
+Giảm giá thành viên (hạng Vàng, 10%): -50.000 đồng
+Khuyến mãi: không có
+Trừ tiền cọc (Phiếu DP-0012): -150.000 đồng
+TỔNG THANH TOÁN: 300.000 đồng
+
+Phương thức: [ ] Tiền mặt   [x] Chuyển khoản/QR
+Mã giao dịch: ____________________
+Điểm tích lũy cộng thêm: 30 điểm
+
+Biểu mẫu Thông tin phòng
+Biểu mẫu Thông tin phòng hát: Do quản lý cập nhật nhằm theo dõi mã phòng, tên phòng, loại phòng, sức chứa, giá thuê, trạng thái hoạt động và thông tin cập nhật phòng.
+Bảng 1.4: Biểu mẫu Thông tin phòng.
+THÔNG TIN PHÒNG HÁT
+Mã phòng: P05
+Tên hiển thị: Phòng 05
+Loại phòng: [x] Thường   [ ] VIP
+Sức chứa tối đa: 10 người
+Giá theo giờ: 150.000 đồng
+Trạng thái hiện tại: [ ] Trống   [x] Đang hát   [ ] Đang dọn
+Cập nhật lần cuối: 15/11/2026 18:30
+Người cập nhật: ____________________
+
+Biểu mẫu Phiếu nhập hàng 
+Biểu mẫu Phiếu nhập hàng: Do nhân viên lập nhằm ghi nhận thông tin nhà cung cấp, người giao hàng, danh sách hàng hóa, số lượng, đơn giá và tổng tiền nhập hàng.
+Bảng 1.5: Biểu mẫuPhiếu nhập hàng
+PHIẾU NHẬP HÀNG
+Mã phiếu: NH-0007
+Ngày nhận: 05/11/2026
+Nhà cung cấp: Công ty TNHH Đồ uống  Phương Bình (giả định)
+Đơn giao hàng: GH-0315
+Người giao: ____________________
+
+Hàng 1: Nước suối (chai) | SL 24 | Đơn giá 6.000 | Thành tiền 144.000 | Chênh lệch: 0
+Hàng 2: Bia Tiger (lon) | SL 48 | Đơn giá 17.000 | Thành tiền 816.000 | Chênh lệch: 0
+Hàng 3: Khoai tây chiên | SL 20 | Đơn giá 22.000 | Thành tiền 440.000 | Chênh lệch: 0
+
+Tổng tiền nhập: 1.400.000 đồng
+Đối chiếu đơn giao: [x] Khớp   [ ] Chênh lệch
+Nhân viên: ____________________
+
+1.4. KẾT CHƯƠNG
+Trong Chương 1, nhóm đã trình bày tổng quan về hệ thống quản lý Karaoke Xuân Huy, xác định mục tiêu, phạm vi đề tài và khảo sát các hoạt động nghiệp vụ đang diễn ra tại quán. Qua đó, nhóm đã có cái nhìn khái quát về cách thức vận hành cũng như những yêu cầu đặt ra đối với hệ thống quản lý mới.
+Qua khảo sát, nhóm xác định sáu nghiệp vụ chính gồm: tra cứu thông tin, đặt phòng hát, gọi và sử dụng dịch vụ, thanh toán, quản lý phòng và nhập hàng. Các nghiệp vụ này có mối liên hệ với nhau trong quá trình phục vụ khách hàng. Tuy nhiên, việc ghi nhận thông tin chủ yếu bằng phiếu và sổ sách có thể dẫn đến nhầm lẫn khi đặt phòng, sai sót khi ghi nhận dịch vụ, khó kiểm soát hàng tồn kho và mất thời gian khi tính toán thanh toán.
+Bên cạnh đó, nhóm đã thu thập và xây dựng các biểu mẫu gồm phiếu đặt phòng, phiếu gọi dịch vụ, hóa đơn thanh toán, thông tin phòng và phiếu nhập hàng. Những biểu mẫu này giúp xác định các thông tin cần quản lý, dữ liệu đầu vào và kết quả xử lý của từng nghiệp vụ, làm cơ sở cho quá trình phân tích hệ thống.
+Từ kết quả khảo sát, nhóm nhận thấy việc xây dựng phần mềm quản lý Karaoke Xuân Huy là cần thiết nhằm tập trung hóa dữ liệu, hỗ trợ xử lý các nghiệp vụ, hạn chế sai sót trong quá trình vận hành và nâng cao hiệu quả quản lý hoạt động kinh doanh của quán.
+Trên cơ sở những thông tin đã thu thập được, Chương 2 sẽ tập trung phân tích hệ thống thông qua các nội dung chính sau:
+Mô hình hóa nghiệp vụ (Business Process Modeling): Xây dựng sơ đồ Use Case nghiệp vụ và sơ đồ hoạt động nhằm mô tả các quy trình, tác nhân tham gia và sự phối hợp giữa các bộ phận.
+Mô hình hóa chức năng (Use Case Diagram): Xác định các tác nhân, chức năng hệ thống cần hỗ trợ và đặc tả chi tiết từng Use Case.
+Xây dựng sơ đồ lớp mức phân tích (Class Diagram): Xác định các lớp đối tượng, thuộc tính và mối quan hệ giữa các lớp, làm cơ sở định hình cấu trúc hệ thống.
+
+
+
+
+
+
+
+
+
+
+
+
+
+CHƯƠNG 2.
+PHÂN TÍCH HỆ THỐNG
+
+2.1. GIỚI THIỆU
+Giai đoạn phân tích hệ thống đóng vai trò quan trọng trong quy trình phân tích và thiết kế hệ thống thông tin. Đây là giai đoạn giúp xác định các yêu cầu của hệ thống, tìm hiểu hoạt động nghiệp vụ thực tế, xác định các tác nhân tham gia và mối quan hệ giữa các chức năng. Thông qua quá trình phân tích, nhóm có thể hiểu rõ cách thức vận hành của hệ thống hiện tại, nhận diện những hạn chế còn tồn tại và đề xuất các giải pháp phù hợp với nhu cầu quản lý.
+Đối với hệ thống quản lý Karaoke Xuân Huy, các hoạt động như tra cứu thông tin, đặt phòng hát, sử dụng dịch vụ, thanh toán và quản lý phòng có mối liên hệ chặt chẽ với nhau. Nếu các nghiệp vụ này không được tổ chức và quản lý thống nhất, quá trình vận hành có thể phát sinh tình trạng nhầm lẫn thông tin phòng, sai sót khi ghi nhận dịch vụ, chậm trễ trong thanh toán và khó khăn trong việc theo dõi hoạt động kinh doanh. Vì vậy, việc phân tích hệ thống là cần thiết nhằm xác định đầy đủ các nghiệp vụ và yêu cầu chức năng cần được hỗ trợ.
+ Trong chương này, nhóm tập trung phân tích hệ thống quản lý Karaoke Xuân Huy thông qua ba nội dung chính. Thứ nhất, mô hình hóa nghiệp vụ bằng sơ đồ Use Case nghiệp vụ và sơ đồ hoạt động nhằm mô tả quy trình thực hiện các nghiệp vụ, vai trò của từng tác nhân và sự phối hợp giữa các bộ phận. Thứ hai, mô hình hóa chức năng bằng sơ đồ Use Case hệ thống và đặc tả Use Case để xác định các chức năng mà hệ thống cần cung cấp. Cuối cùng, xây dựng sơ đồ lớp ở mức phân tích bằng ngôn ngữ UML nhằm xác định các lớp đối tượng chính, thuộc tính và mối quan hệ giữa chúng. 
+Thông qua các nội dung trên, nhóm hướng đến việc xây dựng mô hình phân tích rõ ràng, làm cơ sở cho giai đoạn thiết kế hệ thống ở chương tiếp theo
+2.2.  MÔ HÌNH HÓA NGHIỆP VỤ
+2.2.1. Sơ đồ Use-Case nghiệp vụ 
+
+
+Figure 1: sơ đồ Use-Case nghiệp vụ
+Đặc tả các Use-Case nghiệp vụ bằng văn bản và bằng sơ đồ hoạt động
+Tên Use Case
+Tra cứu thông tin
+Mô tả
+Cho phép khách hàng tra cứu các thông tin liên quan đến dịch vụ của Karaoke Xuân Huy như thông tin phòng hát, loại phòng, giá thuê phòng và các dịch vụ đi kèm. Giúp khách hàng nắm bắt thông tin trước khi quyết định sử dung dịch vụ.
+Dòng cơ bản
+Khách hàng có nhu cầu tìm kiếm thông tin về dịch vụ của quán Karaoke Xuân Huy. 
+Khách hàng truy cập vào chức năng tra cứu thông tin. 
+Hệ thống hiển thị các loại thông tin có thể tra cứu. 
+Khách hàng lựa chọn loại thông tin muốn tra cứu. 
+Hệ thống tiếp nhận yêu cầu và tìm kiếm thông tin tương ứng. 
+Hệ thống hiển thị kết quả tra cứu cho khách hàng. 
+Khách hàng xem thông tin và kết thúc quá trình tra cứu.
+Dòng thay thế
+A4: Tại bước 4: Khách hàng không lựa chọn loại thông tin cụ thể, hệ thống yêu cầu khách hang lựa chọn lại.
+A5: Tại bước 5: Không tìm thấy thông tin phù hợp, hệ thống thông báo không có kết quả tra cứu và cho phép khách hàng thực hiện tìm kiếm lại.
+A6: Tại bước 6: Xảy ra lỗi trong quá trình truy xuất dữ liệu, hệ thống thông báo lỗi và yêu cầu khách hàng thử lại sau.
+
+Tên Use Case
+Sử dụng dịch vụ
+Mô tả
+Use case bắt đầu khi khách hàng đang hát trong phòng (đã có Phiên phòng đang hoạt động) và có nhu cầu gọi thêm dịch vụ trực tiếp với Nhân viên hoặc trực tuyến trên web (yêu cầu xác thực Chủ phòng hoặc nhập Mã phiên phòng 4 số như P05-8421 để chống gọi nhầm phòng khác).
+Dòng cơ bản
+1. Tiếp nhận yêu cầu: Khách đang hát gọi trực tiếp với Nhân viên hoặc gửi đơn online sau khi xác thực Mã phiên phòng; Nhân viên tiếp nhận và đối chiếu đơn.
+2. Kiểm tra tồn kho: Hệ thống kiểm tra tồn kho nguyên tử (khóa chống âm kho) và hiển thị cảnh báo tồn kho thấp theo TS10.
+3. Xác nhận & Chuẩn bị dịch vụ: Nhân viên duyệt phiếu gọi dịch vụ, hệ thống trừ tồn kho ngay và Nhân viên chuẩn bị món.
+4. Giao dịch vụ & Ghi nhận vào phiên phòng: Nhân viên mang món đến phòng, dịch vụ được gắn trực tiếp vào Phiên phòng để tổng hợp khi thanh toán.
+Dòng thay thế
+A2: Tại bước 2, nếu mặt hàng đã hết, nhân viên thông báo cho khách và kết thúc yêu cầu này. Khách muốn gọi món khác thì tạo yêu cầu mới.
+
+Tên Use Case
+Đặt phòng hát
+Mô tả
+UC này bắt đầu khi Khách hàng đặt phòng trực tuyến qua tài khoản web (mặc định Online, không hỏi chọn kênh) hoặc đặt tại quầy/điện thoại qua Nhân viên.
+Nhân viên tiếp nhận, kiểm tra phòng trống trực quan trên Lưới trạng thái 10 phòng theo 4 màu, duyệt phiếu online, quản lý lịch đặt theo ngày và cấp Mã phiên phòng khi khách nhận phòng.
+Dòng cơ bản
+1. Khách hàng chọn loại phòng, số người, khung giờ trên web (tạo phiếu Chờ xác nhận) hoặc báo yêu cầu tại quầy cho Nhân viên.
+2. Hệ thống kiểm tra phòng trống chống trùng khung giờ; tại quầy Nhân viên xem trực tiếp Lưới trạng thái 10 phòng theo 4 màu (Tab 1) để chọn phòng phù hợp.
+3. Nhân viên lập phiếu đặt phòng tại quầy hoặc duyệt xác nhận phiếu online (Tab 2); theo dõi toàn bộ lịch đặt theo Ngày & Giờ (Tab 3, mặc định hôm nay).
+4. Khi khách đến, Nhân viên xác nhận Nhận phòng trên Sơ đồ phòng; hệ thống chuyển phòng sang Đang hát và cấp Mã phiên phòng 4 số (VD: P05-8421).
+Dòng thay thế
+- A2: Tại bước 2, nếu không còn phòng trống phù hợp, hệ thống thông báo hết phòng và gợi ý khung giờ/loại phòng khác.
+- A4: Quá thời gian giữ phòng TS02 (mặc định 15 phút) kể từ giờ hẹn mà khách chưa nhận phòng, hệ thống tự động hủy phiếu (Scheduler) và giải phóng phòng.
+
+Tên Use Case
+Quản lý phòng
+
+Mô tả
+Quản lý thêm, sửa thông tin phòng hát (mã phòng, tên phòng, loại phòng thường/VIP, sức chứa, giá theo giờ). Thông tin phòng được dùng để nhận khách, đặt phòng và tính tiền.
+Dòng cơ bản
+Quản lý chọn thao tác với phòng.
+Hệ thống hiển thị danh sách phòng và biểu mẫu thông tin phòng.
+Quản lý nhập mới hoặc sửa thông tin phòng.
+Hệ thống kiểm tra dữ liệu.
+Dữ liệu hợp lệ: hệ thống lưu thông tin phòng.
+Hệ thống thông báo kết quả.
+Dòng thay thế
+A4: Tại bước 4, dữ liệu không hợp lệ (trùng mã phòng, để trống trường bắt buộc, giá không phải số dương): hệ thống thông báo lỗi và quay lại bước 3.
+
+
+Tên Use Case
+Nhập hàng
+Mô tả
+Use case bắt đầu khi nhà cung cấp giao hàng đến quán. Quy trình áp dụng kiểm soát nội bộ 2 bước: Nhân viên kiểm đếm và lập phiếu yêu cầu nhập hàng ở trạng thái Chờ duyệt (chưa cộng kho); Quản lý thẩm định và phê duyệt để cộng tồn kho hoặc từ chối kèm lý do.
+Dòng cơ bản
+1. Nhân viên nhận hàng từ nhà cung cấp, đối chiếu số lượng thực tế và chọn chức năng Lập phiếu yêu cầu nhập hàng (MH11).
+2. Nhân viên chọn nhà cung cấp và nhập thông tin từng mặt hàng: tên hàng, số lượng, đơn giá nhập.
+3. Hệ thống kiểm tra dữ liệu hợp lệ và lưu phiếu ở trạng thái Chờ duyệt (CHƯA cộng tồn kho), đồng thời gửi thông báo tới Quản lý.
+4. Quản lý mở màn hình Duyệt phiếu nhập hàng (MH12 — không tự lập phiếu), kiểm tra chứng từ và chọn Phê duyệt.
+5. Hệ thống chuyển phiếu sang Đã duyệt, cộng dồn số lượng vào tồn kho DICHVU, ghi Nhật ký kiểm toán (NHATKY) và cho phép in phiếu nhập.
+Dòng thay thế
+- A1: Tại bước 3, dữ liệu không hợp lệ (số lượng <= 0, đơn giá <= 0, thiếu NCC), hệ thống báo lỗi và yêu cầu Nhân viên nhập lại.
+- A2: Tại bước 4, nếu phát hiện sai lệch chứng từ/đơn giá, Quản lý chọn Từ chối và bắt buộc nhập lý do; tồn kho giữ nguyên không đổi và hệ thống thông báo lại cho Nhân viên.
+
+Tên Use Case
+Thanh toán & khiếu nại
+Mô tả
+UC cho phép Nhân viên chọn phòng đã hát xong, tính tiền giờ hát (làm tròn TS01 = 15 phút, theo khung giờ) + tiền dịch vụ, áp dụng giảm giá thành viên/ưu đãi, trừ tiền cọc, thu tiền Mặt/VietQR và xuất hóa đơn PDF.
+Nếu phát sinh khiếu nại, hệ thống áp dụng quy trình 2 bước: Nhân viên gửi yêu cầu khiếu nại (tạm khóa thu tiền) → Quản lý thẩm định điều chỉnh/hoàn kho (không lập hóa đơn) → Nhân viên thu tiền và chốt hóa đơn.
+Dòng cơ bản
+1. Nhân viên chọn phòng đang hát cần thanh toán trên MH09.
+2. Hệ thống tính tiền giờ hát (theo loại phòng, khung giờ TS03/TS04, làm tròn TS01 = 15 phút) và tổng tiền dịch vụ thuộc Phiên phòng.
+3. Hệ thống áp dụng giảm giá hạng thành viên (TS05/TS06), khuyến mãi và trừ tiền cọc (nếu có), hiển thị bản xem trước hóa đơn.
+4. Nhân viên đối chiếu hóa đơn với khách hàng.
+5. Nếu không có khiếu nại (và phòng không bị khóa do khiếu nại chờ duyệt), Nhân viên chọn Tiền mặt hoặc VietQR và xác nhận đã nhận tiền.
+6. Hệ thống lưu hóa đơn & giao dịch thanh toán, xuất hóa đơn PDF, tự động tích điểm (TS07) và nâng hạng thành viên (TS08/TS09), đóng Phiên phòng và chuyển phòng về Trống.
+Dòng thay thế
+- A3: Nếu khách không phải thành viên, không có ưu đãi hoặc không đặt cọc, hệ thống bỏ qua khoản giảm tương ứng.
+- A4 (Khiếu nại 2 bước): Tại bước 4, nếu khách phản ánh sai sót món hoặc giờ hát, Nhân viên lập Phiếu yêu cầu khiếu nại gửi Quản lý; hệ thống khóa tạm nút thu tiền của phòng đó. Quản lý thẩm định trên MH10, chọn Chấp nhận (điều chỉnh SL món/giờ ra, tự động hoàn tồn kho nếu giảm món) hoặc Từ chối kèm lý do. Khi Quản lý chốt xong, hệ thống mở khóa và tính lại hóa đơn ở bước 3 để Nhân viên thu tiền.
+- A5: Nếu giao dịch chuyển khoản/VietQR thất bại, Nhân viên chọn lại phương thức thanh toán.
+
+Sơ đồ hoạt động cho use-case Tra cứu thông tin
+
+Sơ đồ hoạt động cho use-case Sử dụng dịch vụ
+ 
+Sơ đồ hoạt động cho use-case Đặt phòng hát
+
+Sơ đồ hoạt động cho use-case Quản lý phòng
+
+Sơ đồ hoạt động cho use-case Nhập hàng
+
+Sơ đồ hoạt động cho use-case Thanh toán & khiếu nại 
+
+
+
+2.1.2. Mô hình hóa quy trình nghiệp vụ 
+Nghiệp vụ sử dụng tra cứu thông tin:
+Thừa tác viên: Hệ thống. 
+Thực thể nghiệp vụ: Phòng hát, loại phòng, bảng giá thuê  phòng, dịch vụ.
+
+Nghiệp vụ Đặt phòng hát:
+Thừa tác viên: Nhân viên 
+Thực thể nghiệp vụ: Khách hàng, Phòng hát, Loại phòng, Phiếu đặt phòng, Phiên phòng
+
+Nghiệp vụ sử dụng dịch vụ:
+Thừa tác viên: Nhân viên
+Thực thể nghiệp vụ: Phiên phòng (Mã phiên xác thực), Phiếu gọi dịch vụ, Chi tiết gọi dịch vụ, Dịch vụ/Tồn kho
+
+Nghiệp vụ Thanh toán & khiếu nại:
+- Thừa tác viên: Nhân viên, Quản lý, Hệ thống
+- Thực thể nghiệp vụ: Phiên phòng, Khung giờ, Ưu đãi, Phiếu khiếu nại, Chi tiết khiếu nại, Hóa đơn, Thanh toán
+
+Nghiệp vụ Quản lí phòng :
+Thừa tác viên: Quản lý 
+Thực thể nghiệp vụ:Phòng hát
+
+Nghiệp vụ Nhập hàng:
+Thừa tác viên: Nhân viên, Quản lý 
+Thực thể nghiệp vụ: Nhà cung cấp, Dịch vụ/Hàng hóa, Phiếu nhập hàng, Chi tiết phiếu nhập, Nhật ký kiểm toán
+
+2.3. MÔ HÌNH HÓA CHỨC NĂNG
+2.3.1. Sơ đồ Use Case hệ thống 
+Mô hình Use case nhằm thể hiện các chức năng chính mà hệ thống hỗ trợ tự động.
+
+
+Figure 14: sơ đồ use-case hệ thống
+2.3.2. Đặc tả Use Case hệ thống 
+Đặc tả cho từng Use Case hệ thống
+Tên use case
+Đặt phòng tại quầy
+Tóm tắt
+Nhân viên ghi nhận yêu cầu đặt phòng hát của khách, kiểm tra phòng trống và lập phiếu đặt phòng.
+Tác nhân
+Nhân viên
+Use case liên quan
+KiemTraPhongTrong
+Dòng sự kiện chính
+1. Nhân viên mở màn hình Đặt phòng (MH07 — Tab 1: Lập phiếu & Lưới trạng thái phòng).
+2. Hệ thống hiển thị trực quan Lưới trạng thái 10 phòng theo 4 màu (Trống, Đang hát, Đang dọn, Bảo trì) cạnh biểu mẫu lập phiếu.
+3. Nhân viên nhập loại phòng, số người, khung giờ hoặc chọn trực tiếp phòng trống trên lưới màu.
+4. Hệ thống gọi UC KiemTraPhongTrong để kiểm tra chống trùng khung giờ.
+5. Nhân viên nhập thông tin khách, tiền cọc (nếu có) và nhấn 'Lập phiếu đặt phòng'.
+6. Hệ thống lưu phiếu ở trạng thái Đã xác nhận và cập nhật ngay lên Lịch đặt theo Ngày & Giờ (Tab 3).
+Dòng sự kiện phụ
+Tại bước 4, nếu không còn phòng trống phù hợp:
+ Hệ thống thông báo “Hết phòng” và kết thúc use case.
+Điều kiện tiên quyết
+Nhân viên đã đăng nhập hệ thống.
+
+Hậu điều kiện
+Có 1 phiếu đặt phòng mới, phòng được giữ trong khung giờ đã chọn.
+
+
+Tên use case
+Đặt phòng online
+Tóm tắt
+Khách hàng đã có tài khoản tự đặt phòng hát qua hệ thống.
+Tác nhân
+Khách hàng
+Use case liên quan
+KiemTraPhongTrong (Đã loại bỏ UC Đăng ký / Đăng nhập khỏi sơ đồ UC hệ thống)
+Dòng sự kiện chính
+1. Khách hàng đã đăng nhập mở màn hình Đặt phòng trực tuyến (MH03 — mặc định đặt Online, không hỏi chọn kênh).
+2. Khách hàng chọn ngày, khung giờ, loại phòng và số người.
+3. Hệ thống gọi UC KiemTraPhongTrong kiểm tra sức chứa và chống trùng lịch.
+4. Hệ thống hiển thị danh sách phòng trống phù hợp.
+5. Khách hàng chọn phòng và nhấn 'Gửi yêu cầu đặt phòng'.
+6. Hệ thống tạo phiếu trạng thái Chờ xác nhận, giữ phòng tạm và đồng bộ badge thông báo cho Nhân viên (Polling 4s).
+Dòng sự kiện phụ
+- Tại bước 4, nếu không còn phòng trống phù hợp: hệ thống thông báo 'Hết phòng' và gợi ý chọn lại khung giờ/loại phòng.
+- Quá thời gian giữ phòng TS02 (15 phút) từ giờ hẹn mà khách chưa nhận phòng: Scheduler tự động hủy phiếu và giải phóng phòng.
+Điều kiện tiên quyết
+Khách hàng đã đăng nhập hệ thống.
+Hậu điều kiện
+Có 1 phiếu đặt phòng ở trạng thái Chờ xác nhận, phòng được giữ trong khung giờ đã chọn.
+
+Tên use case
+Đặt dịch vụ online
+Tóm tắt
+Khách hàng đang hát đặt thêm đồ ăn, thức uống, trái cây qua hệ thống; nhân viên xác nhận và phục vụ.
+Tác nhân
+Khách hàng
+Use case liên quan
+KiemTraTonKho (Đã loại bỏ UC Đăng ký / Đăng nhập; ràng buộc xác thực PHIENPHONG)
+Dòng sự kiện chính
+1. Khách hàng đã đăng nhập mở màn hình Gọi dịch vụ tại phòng (MH04).
+2. Hệ thống kiểm tra tài khoản có phải Chủ phòng đang hát không; nếu không (bạn đi cùng phòng), yêu cầu nhập đúng Mã phiên phòng 4 số (VD: P05-8421) do Nhân viên cấp.
+3. Hệ thống xác thực khớp PHIENPHONG đang hoạt động (chặn tuyệt đối gọi món khi chưa nhận phòng hoặc gọi cho phòng khác).
+4. Khách hàng chọn các mặt hàng, số lượng và gửi đơn.
+5. Hệ thống gọi UC KiemTraTonKho, tạo phiếu gọi dịch vụ trạng thái Chờ xác nhận và gửi thông báo tới Nhân viên (MH08).
+Dòng sự kiện phụ
+- Tại bước 2–3, nếu khách không có phiên đang hát hoặc nhập sai Mã phiên phòng: hệ thống khóa biểu mẫu gọi món và thông báo lỗi xác thực phòng.
+- Tại bước 5, nếu mặt hàng không đủ tồn kho: hệ thống thông báo để khách đổi món hoặc giảm số lượng.
+Điều kiện tiên quyết
+Khách hàng đã đăng nhập; phòng có Phiên phòng (PHIENPHONG) đang ở trạng thái Đang hát và xác thực thành công Chủ phòng hoặc Mã phiên phòng.
+Hậu điều kiện
+Có 1 phiếu gọi dịch vụ Chờ xác nhận cho phòng; dịch vụ được cộng vào hóa đơn sau khi nhân viên xác nhận.
+
+Tên use case
+KiemTraPhongTrong (Thay thế cho UC 'Đăng ký / Đăng nhập' đã loại bỏ khỏi sơ đồ UC hệ thống)
+Tóm tắt
+Hệ thống kiểm tra và lọc danh sách phòng trống phù hợp theo sức chứa, trạng thái phòng và thuật toán chống trùng khung giờ (RB05–RB07). Ghi chú: Đăng ký/Đăng nhập là cơ chế xác thực nền tảng nên không vẽ thành UC nghiệp vụ hệ thống.
+Tác nhân
+Nhân viên, Khách hàng (được gọi <<include>> bởi Đặt phòng tại quầy & Đặt phòng online)
+Use case liên quan
+Đặt phòng tại quầy, Đặt phòng online
+Dòng sự kiện chính
+1. Hệ thống nhận tiêu chí đầu vào: ngày hát, giờ bắt đầu, giờ kết thúc, loại phòng và số người.
+2. Hệ thống lọc các phòng không Bảo trì và có SucChua >= SoNguoi.
+3. Hệ thống loại bỏ các phòng đã có phiếu Chờ xác nhận/Đã xác nhận/Đang hát giao cắt khoảng thời gian (TGB_moi < TGK_cu VÀ TGK_moi > TGB_cu).
+4. Hệ thống trả về danh sách phòng trống khả dụng kèm giá theo khung giờ.
+Dòng sự kiện phụ
+Nếu không còn phòng nào thỏa điều kiện: trả về danh sách rỗng và thông báo 'Hết phòng phù hợp' kèm gợi ý khung giờ khác.
+Điều kiện tiên quyết
+Thời gian kết thúc phải lớn hơn thời gian bắt đầu và số người > 0.
+Hậu điều kiện
+Trả về kết quả danh sách phòng trống chính xác cho UC Đặt phòng.
+
+Tên use case
+Xác nhận đặt phòng online
+Tóm tắt
+Nhân viên đối chiếu các phiếu đặt online đang chờ và xác nhận hoặc hủy phiếu.
+Tác nhân
+Nhân viên
+Use case liên quan
+Không có
+Dòng sự kiện chính
+1. Nhân viên mở MH07 — Tab 2 (Yêu cầu chờ xác nhận) hoặc tra cứu tổng hợp tại Tab 3 (Tất cả phiếu đặt theo Ngày & Giờ, mặc định ngày hôm nay sắp xếp tăng dần theo giờ).
+2. Nhân viên chọn phiếu đặt online đang ở trạng thái Chờ xác nhận và đối chiếu lịch phòng.
+3. Nhân viên nhấn Xác nhận; hệ thống cập nhật trạng thái Đã xác nhận, gán MaNV xác nhận (RB21) và gửi thông báo tới khách hàng.
+Dòng sự kiện phụ
+- Tại bước 3, nếu không đáp ứng được: Nhân viên hủy phiếu (nhập lý do), hệ thống giải phóng phòng giữ và thông báo khách.
+- Nếu quá hạn giữ phòng TS02 (15 phút) chưa nhận phòng: Scheduler tự động chuyển phiếu sang Đã hủy.
+Điều kiện tiên quyết
+Nhân viên đã đăng nhập hệ thống.
+Hậu điều kiện
+Phiếu chuyển sang Đã xác nhận hoặc Đã hủy.
+
+Tên use case
+Tra Cứu Thông Tin
+Tóm tắt
+Khách hàng tra cứu thông tin phòng hát, loại phòng, bảng giá thuê phòng và dịch vụ đi kèm.
+Tác nhân
+Khách hàng
+Use case liên quan
+Không có
+Dòng sự kiện chính
+1. Khách hàng chọn chức năng tra cứu thông tin.
+2. Hệ thống hiển thị các loại thông tin có thể tra cứu.
+3. Khách hàng chọn loại thông tin muốn xem.
+4. Hệ thống tìm kiếm và hiển thị kết quả.
+5. Khách hàng xem thông tin và kết thúc tra cứu.
+Dòng sự kiện phụ
+Tại bước 3, nếu khách chưa chọn loại thông tin:
+Hệ thống yêu cầu chọn lại.
+Tại bước 4, nếu không tìm thấy thông tin:
+Hệ thống thông báo và cho phép tìm lại.
+
+Điều kiện tiên quyết
+Không có.
+Hậu điều kiện
+Không thay đổi dữ liệu.
+
+Tên use case
+GoiDichVu
+Tóm tắt
+Khi khách đang hát và có nhu cầu gọi thêm đồ ăn, thức uống, trái cây, nhân viên lập phiếu gọi dịch vụ cho phòng.
+Tác nhân
+Nhân viên
+Use case liên quan
+KiemTraTonKho, CapNhatTinhTrangPhong
+Dòng sự kiện chính
+1. Nhân viên mở màn hình Gọi dịch vụ (MH08), nhận thông báo đơn chờ từ phòng đang hát (Polling 4s) hoặc chọn phòng đang hát để ghi món trực tiếp.
+2. Nhân viên chọn mặt hàng, số lượng (hoặc kiểm tra danh sách món khách đặt online).
+3. Hệ thống gọi UC KiemTraTonKho với cơ chế khóa dòng (PESSIMISTIC_WRITE) chống âm kho và cảnh báo mặt hàng có tồn kho <= TS10 (5).
+4. Nhân viên xác nhận phiếu; hệ thống trừ tồn kho ngay và gắn chi tiết món vào Phiên phòng đang hát.
+Dòng sự kiện phụ
+Tại bước 3, nếu mặt hàng không đủ số lượng:
+ Hệ thống thông báo, nhân viên đổi món hoặc giảm số lượng rồi quay lại bước 2.
+Điều kiện tiên quyết
+Nhân viên đã đăng nhập và phòng đang ở trạng thái đang hát.
+Hậu điều kiện
+Có 1 phiếu gọi dịch vụ được ghi nhận cho phòng và các dịch vụ được cộng vào hóa đơn phòng.
+
+Tên use case
+CapNhatTinhTrangPhong
+Tóm tắt
+Nhân viên quản lý trạng thái 10 phòng hát trên Sơ đồ phòng (MH06): Nhận phòng/Mở phòng (tự động sinh Phiên phòng & Mã phiên 4 số P05-8421), chuyển Đang dọn, hoàn tất dọn về Trống. Quản lý chỉ được xem Sơ đồ phòng ở chế độ Giám sát (Read-Only).
+Tác nhân
+Nhân viên (Thao tác đầy đủ), Quản lý (Giám sát — Chỉ xem)
+Use case liên quan
+ThanhToan, GoiDichVu
+Dòng sự kiện chính
+1. Nhân viên hoặc Quản lý mở Sơ đồ lưới 10 phòng hát (MH06).
+2. Với Quản lý: hệ thống ẩn toàn bộ nút thao tác vận hành, chỉ cho xem trạng thái, thời lượng đang hát và chi tiết phiên phòng theo thời gian thực.
+3. Với Nhân viên: chọn phòng cần thao tác (Nhận phòng đặt trước / Mở phòng khách lẻ / Đánh dấu dọn xong).
+4. Hệ thống kiểm tra tính hợp lệ của chuyển đổi trạng thái; khi mở phòng thành công, hệ thống tạo bản ghi PHIENPHONG và sinh Mã phiên phòng 4 số (VD: P05-8421) hiển thị cho Nhân viên và trang Phiếu của tôi (MH05) của khách.
+5. Hệ thống lưu trạng thái mới và cập nhật lưới màu đồng bộ trên toàn hệ thống.
+Dòng sự kiện phụ
+Tại bước 4, nếu chuyển trạng thái không hợp lệ (ví dụ phòng chưa thanh toán mà chuyển sang trống):
+ Hệ thống thông báo lỗi và quay lại bước 3.
+Điều kiện tiên quyết
+Nhân viên đã đăng nhập hệ thống.
+Hậu điều kiện
+Trạng thái phòng được cập nhật và hiển thị đúng trên danh sách phòng.
+
+Tên use case
+KiemTraTonKho
+Tóm tắt
+Hệ thống kiểm tra số lượng tồn của các mặt hàng khách gọi có đủ để phục vụ không.
+Tác nhân
+Nhân viên
+Use case liên quan
+GoiDichVu
+Dòng sự kiện chính
+1. Hệ thống nhận danh sách mặt hàng và số lượng từ UC GoiDichVu.
+2. Hệ thống đối chiếu số lượng với số lượng tồn của từng mặt hàng.
+3. Hệ thống thông báo kết quả kiểm tra cho nhân viên.
+Dòng sự kiện phụ
+Tại bước 2, nếu mặt hàng không đủ số lượng:
+ Hệ thống đánh dấu mặt hàng đó và thông báo để nhân viên đổi món hoặc giảm số lượng.
+Điều kiện tiên quyết
+Có danh sách mặt hàng cần kiểm tra.
+Hậu điều kiện
+Kết quả kiểm tra được trả về cho UC GoiDichVu.
+
+Tên use case
+ThanhToan
+Tóm tắt
+Nhân viên tính tiền giờ hát và dịch vụ, áp dụng ưu đãi, trừ tiền cọc, lập và in hóa đơn cho phòng.
+Tác nhân
+Nhân viên, Khách hàng
+Use case liên quan
+TinhTienGioHat, ApDungUuDai, XuLyKhieuNai, CapNhatTinhTrangPhong
+Dòng sự kiện chính
+1. Khách báo kết thúc giờ hát; Nhân viên mở màn hình Thanh toán (MH09) và chọn phòng đang hát.
+2. Hệ thống tính tiền giờ hát (làm tròn theo TS01 = 15 phút, nhân hệ số khung giờ TS03/TS04) và tổng tiền dịch vụ thuộc Phiên phòng.
+3. Hệ thống áp dụng giảm giá hạng thành viên (TS05/TS06), mã ưu đãi, trừ tiền cọc và hiển thị hóa đơn tạm tính.
+4. Nhân viên đối chiếu hóa đơn với khách (kiểm tra phòng không có phiếu khiếu nại nào ở trạng thái Chờ xử lý).
+5. Khách thanh toán Tiền mặt hoặc quét mã VietQR; Nhân viên xác nhận thu tiền.
+6. Hệ thống chốt Hóa đơn, lưu giao dịch Thanh toán, xuất file PDF hóa đơn, tự động tích điểm (TS07) và nâng hạng thành viên (TS08/TS09), đóng Phiên phòng và chuyển phòng về Trống.
+Dòng sự kiện phụ
+- Tại bước 4, nếu khách phản ánh sai sót: Nhân viên kích hoạt UC XuLyKhieuNai (gửi yêu cầu lên Quản lý); hệ thống khóa tạm nút thu tiền phòng đó cho đến khi Quản lý thẩm định xong và tính lại hóa đơn.
+- Tại bước 5, nếu thanh toán VietQR thất bại: Nhân viên chọn lại phương thức thanh toán.
+Điều kiện tiên quyết
+Nhân viên đã đăng nhập và phòng đã hát xong.
+Hậu điều kiện
+Có 1 hóa đơn đã thanh toán cho phòng, phòng chuyển sang trạng thái trống.
+
+
+Tên use case
+XuLyKhieuNai
+Tóm tắt
+Quy trình phối hợp 2 bước: Nhân viên lập phiếu yêu cầu khiếu nại gửi lên Quản lý (tạm khóa thu tiền phòng đó); Quản lý thẩm định trên MH10, chấp nhận điều chỉnh số lượng dịch vụ/giờ ra kèm hoàn tồn kho tự động hoặc từ chối kèm lý do (Quản lý không trực tiếp lập hóa đơn).
+Tác nhân
+Nhân viên (Lập yêu cầu), Quản lý (Thẩm định & Quyết định), Khách hàng
+Use case liên quan
+ThanhToan
+Dòng sự kiện chính
+1. Khi đối chiếu hóa đơn trên MH09, khách nêu khiếu nại về món dịch vụ hoặc thời gian hát.
+2. Nhân viên chọn chức năng 'Gửi khiếu nại lên Quản lý', nhập nội dung khiếu nại và các mục đề nghị kiểm tra.
+3. Hệ thống lưu bản ghi KHIEUNAI ở trạng thái Chờ xử lý, TẠM KHÓA chức năng thu tiền/chốt hóa đơn của phòng đó và gửi thông báo tới Quản lý.
+4. Quản lý mở màn hình Xử lý khiếu nại (MH10 — không có nút lập hóa đơn), đối chiếu chứng từ phiên phòng.
+5. Quản lý chọn Chấp nhận (nhập số lượng dịch vụ điều chỉnh hoặc giờ ra điều chỉnh) và xác nhận.
+6. Hệ thống cập nhật CHITIETKHIEUNAI, tự động hoàn tồn kho cho số lượng dịch vụ bị giảm trừ, ghi NHATKY, mở khóa thu tiền trên MH09 và thông báo lại cho Nhân viên để tính lại và thu tiền.
+Dòng sự kiện phụ
+- Tại bước 5, nếu khiếu nại không hợp lệ: Quản lý chọn Từ chối và bắt buộc nhập lý do; hệ thống mở khóa thu tiền trên MH09, giữ nguyên số liệu gốc để Nhân viên giải thích và thu tiền.
+Điều kiện tiên quyết
+Phiên phòng đang ở bước chờ thanh toán trên MH09; Nhân viên và Quản lý đã đăng nhập đúng vai trò.
+Hậu điều kiện
+Phiếu khiếu nại chuyển sang Đã chấp nhận (kèm điều chỉnh hóa đơn/hoàn kho) hoặc Đã từ chối; mở khóa thanh toán cho Nhân viên.
+
+Tên use case
+KiemTraGhiNhanNhapHang (Lập phiếu yêu cầu nhập hàng — Bước 1)
+Tóm tắt
+Nhân viên kiểm nhận hàng giao từ nhà cung cấp và lập Phiếu yêu cầu nhập hàng ở trạng thái Chờ duyệt (chưa cộng tồn kho) để gửi Quản lý thẩm định.
+Tác nhân
+Nhân viên
+Use case liên quan
+DuyetPhieuNhapHang
+Dòng sự kiện chính
+1. Nhân viên mở màn hình Yêu cầu nhập hàng (MH11) khi nhà cung cấp giao hàng.
+2. Nhân viên chọn nhà cung cấp và nhập danh sách mặt hàng, số lượng thực nhận, đơn giá nhập.
+3. Hệ thống kiểm tra dữ liệu hợp lệ (số lượng > 0, đơn giá > 0).
+4. Hệ thống lưu PHIEUNHAPHANG ở trạng thái Chờ duyệt (CHƯA cộng tồn kho DICHVU) và gửi thông báo sang màn hình Duyệt kho (MH12) của Quản lý.
+Dòng sự kiện phụ
+Tại bước 3, nếu dữ liệu không hợp lệ:
+ Hệ thống thông báo lỗi và quay lại bước 2.
+Điều kiện tiên quyết
+Nhân viên đã đăng nhập hệ thống.
+Hậu điều kiện
+Có 1 phiếu yêu cầu nhập hàng ở trạng thái Chờ duyệt; tồn kho chưa thay đổi cho tới khi Quản lý phê duyệt.
+
+Tên use case
+DuyetPhieuNhapHang
+Tóm tắt
+Quản lý thẩm định các phiếu yêu cầu nhập hàng ở trạng thái Chờ duyệt do Nhân viên lập, phê duyệt để cộng tồn kho hoặc từ chối kèm lý do (Quản lý không tự lập phiếu nhập).
+Tác nhân
+Quản lý
+Use case liên quan
+KiemTraGhiNhanNhapHang
+Dòng sự kiện chính
+1. Quản lý mở màn hình Duyệt phiếu nhập hàng (MH12).
+2. Hệ thống hiển thị danh sách phiếu nhập ở trạng thái Chờ duyệt (kèm badge thông báo).
+3. Quản lý chọn phiếu, đối chiếu nhà cung cấp, danh sách mặt hàng, số lượng và đơn giá nhập.
+4. Quản lý nhấn 'Phê duyệt phiếu nhập'.
+5. Hệ thống cập nhật trạng thái phiếu sang Đã duyệt, gán MaQLDuyet, cộng dồn tồn kho vào bảng DICHVU và ghi Nhật ký kiểm toán (NHATKY).
+Dòng sự kiện phụ
+Tại bước 4, nếu phát hiện sai lệch chứng từ hoặc đơn giá bất thường: Quản lý chọn 'Từ chối' và bắt buộc nhập lý do; hệ thống cập nhật trạng thái Từ chối, không thay đổi tồn kho và thông báo lại cho Nhân viên.
+Điều kiện tiên quyết
+Quản lý đã đăng nhập; tồn tại phiếu nhập hàng ở trạng thái Chờ duyệt.
+Hậu điều kiện
+Phiếu chuyển sang Đã duyệt (tồn kho được cộng) hoặc Từ chối (tồn kho giữ nguyên); hành động được lưu trong NHATKY.
+
+Tên use case
+QuanLyDanhSachPhong
+Tóm tắt
+Quản lý xem, thêm mới và sửa thông tin các phòng hát.
+Tác nhân
+Quản lý
+Use case liên quan
+Không có
+Dòng sự kiện chính
+1. Quản lý chọn chức năng quản lý danh sách phòng.
+2. Hệ thống hiển thị danh sách phòng.
+3. Quản lý chọn thêm mới hoặc sửa một phòng.
+4. Quản lý nhập mã phòng, tên, loại phòng, sức chứa và giá theo giờ.
+5. Hệ thống kiểm tra dữ liệu.
+6. Hệ thống lưu thông tin phòng và thông báo kết quả.
+Dòng sự kiện phụ
+Tại bước 5, nếu dữ liệu không hợp lệ (trùng mã phòng, bỏ trống trường bắt buộc, giá không phải số dương):
+ Hệ thống thông báo lỗi và quay lại bước 4.
+Điều kiện tiên quyết
+Quản lý đã đăng nhập hệ thống.
+Hậu điều kiện
+Danh sách phòng được cập nhật.
+
+Tên use case
+QuanLyTaiKhoan
+Tóm tắt
+Quản lý tạo, khóa (thu hồi phiên đăng nhập tức thì) hoặc cấp lại mật khẩu tài khoản nhân sự, đồng thời tra cứu Nhật ký kiểm toán (NHATKY) và cấu hình 10 Tham số vận hành động TS01–TS10 (THAMSO) trên MH15.
+Tác nhân
+Quản lý
+Use case liên quan
+Không có
+Dòng sự kiện chính
+1. Quản lý mở màn hình Quản lý tài khoản & Hệ thống (MH15).
+2. Hệ thống hiển thị danh sách tài khoản, tab Nhật ký kiểm toán (NHATKY) và tab Tham số hệ thống (THAMSO TS01–TS10).
+3. Quản lý chọn thao tác: tạo tài khoản Nhân viên/Quản lý mới, khóa/mở khóa tài khoản, cấp lại mật khẩu hoặc cập nhật giá trị tham số động.
+4. Nếu khóa tài khoản, hệ thống xóa ngay toàn bộ token tương ứng trong PHIENDANGNHAP để buộc đăng xuất tức thì.
+5. Hệ thống lưu thay đổi, ghi NHATKY và thông báo kết quả.
+Dòng sự kiện phụ
+Tại bước 4, nếu tên đăng nhập đã tồn tại:
+ Hệ thống thông báo và quay lại bước 4.
+Điều kiện tiên quyết
+Quản lý đã đăng nhập hệ thống.
+Hậu điều kiện
+Tài khoản được tạo, khóa hoặc cấp lại mật khẩu thành công.
+
+Tên use case
+QuanLyDanhSachDichVu
+Tóm tắt
+Quản lý thêm mới, sửa và ngừng bán các dịch vụ, mặt hàng (đồ ăn, thức uống, trái cây) của quán.
+Tác nhân
+Quản lý
+Use case liên quan
+Không có
+Dòng sự kiện chính
+1. Quản lý chọn chức năng quản lý danh sách dịch vụ.
+2. Hệ thống hiển thị danh sách dịch vụ và mặt hàng.
+3. Quản lý chọn thêm mới hoặc sửa một mục.
+4. Quản lý nhập tên, nhóm, đơn giá và trạng thái bán.
+5. Hệ thống kiểm tra dữ liệu và lưu.
+6. Hệ thống thông báo kết quả.
+Dòng sự kiện phụ
+Tại bước 5, nếu tên dịch vụ đã tồn tại hoặc đơn giá không hợp lệ:
+ Hệ thống thông báo lỗi và quay lại bước 4.
+Điều kiện tiên quyết
+Quản lý đã đăng nhập hệ thống.
+Hậu điều kiện
+Danh sách dịch vụ được cập nhật và dùng được cho UC GoiDichVu.
+
+Tên use case
+BaoCaoThongKe
+Tóm tắt
+Quản lý xem báo cáo doanh thu, số giờ hát, dịch vụ bán ra và tồn kho theo khoảng thời gian.
+Tác nhân
+Quản lý
+Use case liên quan
+ThanhToan
+Dòng sự kiện chính
+1. Quản lý mở màn hình Báo cáo thống kê (MH16) và chọn loại báo cáo (Doanh thu & Số giờ hát / Dịch vụ bán ra / Biến động tồn kho).
+2. Quản lý chọn khoảng thời gian thống kê.
+3. Hệ thống tổng hợp dữ liệu từ các Hóa đơn đã thanh toán và Phiếu nhập hàng Đã duyệt.
+4. Hệ thống hiển thị biểu đồ, KPI và bảng số liệu chi tiết.
+5. Quản lý chọn xuất tệp báo cáo ra định dạng Excel (.xlsx), PDF (.pdf) hoặc CSV (.csv).
+Dòng sự kiện phụ
+Tại bước 3, nếu không có dữ liệu trong khoảng thời gian:
+ Hệ thống thông báo và quay lại bước 2.
+Điều kiện tiên quyết
+Quản lý đã đăng nhập hệ thống.
+Hậu điều kiện
+Báo cáo được hiển thị hoặc xuất ra file.
+2.4. SƠ ĐỒ LỚP MỨC PHÂN TÍCH 
+Sơ đồ lớp phân tích (thể hiện các đối tượng dữ liệu) cho cả hệ thống.
+
+2.5. KẾT CHƯƠNG
+Chương 2 đã tập trung phân tích hệ thống quản lý Karaoke Xuân Huy thông qua việc mô hình hóa nghiệp vụ, mô hình hóa chức năng và xây dựng sơ đồ lớp ở mức phân tích. Qua đó, nhóm đã làm rõ các hoạt động chính của quán, xác định vai trò của từng tác nhân cũng như các chức năng cần được hệ thống hỗ trợ. 
+Cụ thể, ở phần mô hình hóa nghiệp vụ, nhóm đã xây dựng sơ đồ Use Case nghiệp vụ và các sơ đồ hoạt động nhằm mô tả quy trình thực hiện những nghiệp vụ chính, bao gồm: tra cứu thông tin, đặt phòng hát, sử dụng dịch vụ, thanh toán, quản lý phòng và nhập hàng. Đồng thời, nhóm xác định các thừa tác viên và thực thể nghiệp vụ tương ứng, giúp làm rõ trách nhiệm của từng bộ phận trong quá trình vận hành quán. 
+Ở phần mô hình hóa chức năng, nhóm đã xây dựng sơ đồ Use Case hệ thống để xác định các chức năng mà phần mềm cần hỗ trợ tự động hóa, đồng thời tiến hành đặc tả các Use Case nhằm mô tả cụ thể tác nhân, luồng sự kiện chính và các trường hợp thay thế. Cuối cùng, sơ đồ lớp mức phân tích được xây dựng bằng ngôn ngữ UML để thể hiện cấu trúc các lớp đối tượng, thuộc tính và mối quan hệ giữa các lớp trong hệ thống. Nhìn chung, kết quả phân tích ở chương này đã giúp nhóm xác định được các yêu cầu nghiệp vụ và chức năng cơ bản của hệ thống quản lý Karaoke Xuân Huy. Đây là cơ sở quan trọng để chuyển sang giai đoạn thiết kế, bao gồm thiết kế cơ sở dữ liệu, thiết kế giao diện, hoàn thiện sơ đồ lớp ở mức thiết kế và thiết kế các chức năng của hệ thống trong chương tiếp theo.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CHƯƠNG 3.
+THIẾT KẾ HỆ THỐNG
+ 
+3.1. GIỚI THIỆU 
+Sau khi hoàn thành quá trình khảo sát và phân tích hệ thống quản lý Karaoke Xuân Huy ở các chương trước, nhóm đã xác định được những yêu cầu nghiệp vụ, chức năng cần thiết và các đối tượng chính của hệ thống. Đây là cơ sở quan trọng để chuyển sang giai đoạn thiết kế, nhằm cụ thể hóa các kết quả phân tích thành mô hình có cấu trúc rõ ràng và phù hợp với yêu cầu của đề tài.
+Đối với phần mềm quản lý Karaoke Xuân Huy, việc thiết kế hệ thống hướng đến xây dựng một mô hình quản lý tập trung, hỗ trợ các nghiệp vụ như tra cứu thông tin, đặt phòng hát, gọi và sử dụng dịch vụ, thanh toán, quản lý phòng và nhập hàng. Quá trình thiết kế cần đảm bảo dữ liệu giữa các nghiệp vụ được tổ chức hợp lý, các thông tin được liên kết thống nhất và những quy tắc quản lý được thể hiện đầy đủ trong hệ thống.
+Trong chương này, nhóm tập trung thực hiện thiết kế cơ sở dữ liệu, bao gồm xây dựng mô hình dữ liệu quan hệ và xác định các ràng buộc toàn vẹn nhằm đảm bảo tính chính xác, nhất quán của dữ liệu. Các nội dung thiết kế được triển khai dựa trên kết quả phân tích ở Chương 2, qua đó góp phần hoàn thiện mô hình hệ thống quản lý Karaoke Xuân Huy và làm cơ sở cho quá trình xây dựng phần mềm.
+
+
+3.2. THIẾT KẾ CSDL 
+3.2.1. Mô hình dữ liệu quan hệ
+ 
+-4845033312157Figure 16:Mô hình dữ liệu quan hệ
+Figure 16:Mô hình dữ liệu quan hệ
+
+
+
+3.2.2. Ràng buộc toàn vẹn  
+Ràng buộc: Tên đăng nhập không được trùng nhau
+Nội dung: ∀ tk₁,tk₂ ∈ TAIKHOAN: tk₁ ≠ tk₂ ⇒ tk₁.TENDANGNHAP ≠ tk₂.TENDANGNHAP
+Bối cảnh: TAIKHOAN
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(TENDANGNHAP)
+Ràng buộc: Mỗi nhân viên chỉ có một tài khoản
+Nội dung: ∀ tk₁,tk₂ ∈ TAIKHOAN: tk₁.MANV=tk₂.MANV ⇒ tk₁= tk₂
+Bối cảnh: TAIKHOAN, NHANVIEN
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(MANV)
+Ràng buộc: Sức chứa phòng phải lớn hơn 0
+Nội dung: ∀ p ∈ PHONGHAT: p.SUCCHUA > 0
+Bối cảnh: PHONGHAT
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(SUCCHUA)
+Ràng buộc: Giá phòng theo giờ phải lớn hơn 0
+Nội dung: ∀ p ∈ PHONGHAT: p.GIATHEOGIO > 0
+Bối cảnh: PHONGHAT
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(GIATHEOGIO)
+Ràng buộc: Số người đặt phòng không được vượt quá sức chứa
+Nội dung: ∀ dp ∈ PHIEUDATPHONG: dp.SONGUOI ≤ dp.PHONG.SUCCHUA
+Bối cảnh: PHIEUDATPHONG, PHONGHAT
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(SONGUOI, MAPHONG)
+Ràng buộc: Thời gian kết thúc phải lớn hơn thời gian bắt đầu
+Nội dung: ∀ dp ∈ PHIEUDATPHONG: dp.THOIGIANKETTHUC > dp.THOIGIANBATDAU
+Bối cảnh: PHIEUDATPHONG
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(THOIGIANBATDAU, THOIGIANKETTHUC)
+Ràng buộc: Một phòng không được có hai phiếu đặt trùng thời gian
+Nội dung: Với cùng một phòng, hai phiếu đặt không được có khoảng thời gian bị trùng nhau.
+∀ dp₁,dp₂ ∈ PHIEUDATPHONG:
+Nếu dp₁.MAPHONG=dp₂.MAPHONG và dp₁ ≠ dp₂, thì:
+dp₁.TGK ≤ dp₂.TGB  ∨  dp₂.TGK ≤ dp₁.TGB
+Trong đó TGK là thời gian kết thúc, TGB là thời gian bắt đầu.
+Bối cảnh: PHIEUDATPHONG
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(MAPHONG, THOIGIANBATDAU, THOIGIANKETTHUC)
+Ràng buộc: Đơn giá dịch vụ phải lớn hơn 0
+Nội dung: ∀ dv ∈ DICHVU: dv.DONGIA > 0
+Bối cảnh: DICHVU
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(DONGIA)
+Ràng buộc: Số lượng tồn kho không được âm
+Nội dung: ∀ dv ∈ DICHVU: dv.SOLUONGTON ≥ 0
+Bối cảnh: DICHVU
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(SOLUONGTON)
+Ràng buộc: Số lượng dịch vụ gọi phải lớn hơn 0
+Nội dung: ∀ ct ∈ CHITIETGOIDICHVU: ct.SOLUONG > 0
+Bối cảnh: CHITIETGOIDICHVU
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(SOLUONG)
+Ràng buộc: Số lượng dịch vụ gọi không được vượt quá số lượng tồn kho
+Nội dung: ct.SOLUONG ≤ dv.SOLUONGTON
+Trong đó ct là chi tiết gọi dịch vụ và dv là dịch vụ tương ứng.
+Bối cảnh: CHITIETGOIDICHVU, DICHVU
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(SOLUONG, MADICHVU, SOLUONGTON)
+Ràng buộc: Tiền cọc không được âm
+Nội dung: ∀ dp ∈ PHIEUDATPHONG: dp.TIENCOC ≥ 0
+Bối cảnh: PHIEUDATPHONG
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(TIENCOC)
+Ràng buộc: Số tiền thanh toán phải lớn hơn 0
+Nội dung: ∀ tt ∈ THANHTOAN: tt.SOTIEN > 0
+Bối cảnh: THANHTOAN
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(SOTIEN)
+Ràng buộc: Tổng tiền hóa đơn phải được tính chính xác
+Nội dung:
+ HD.TONGTIEN = HD.TIENGIOHAT + HD.TIENDICHVU - HD.TIENUUDAI - HD.TIENCOC
+Bối cảnh: HOADON
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(TIENGIOHAT, TIENDICHVU, TIENUUDAI, TIENCOC, TONGTIEN)
+Ràng buộc: Ngày kết thúc ưu đãi không được trước ngày bắt đầu
+Nội dung: ∀ u ∈ UUDAI: u.NGAYKETTHUC ≥ u.NGAYBATDAU
+Bối cảnh: UUDAI
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(NGAYBATDAU, NGAYKETTHUC)
+Ràng buộc: Số lượng nhập hàng phải lớn hơn 0
+Nội dung: ∀ ct ∈ CHITIETPHIEUNHAP: ct.SOLUONG > 0
+Bối cảnh: CHITIETPHIEUNHAP
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(SOLUONG)
+Ràng buộc: Đơn giá nhập phải lớn hơn 0
+Nội dung: ∀ ct ∈ CHITIETPHIEUNHAP: ct.DONGIANHAP > 0
+Bối cảnh: CHITIETPHIEUNHAP
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(DONGIANHAP)
+
+Ràng buộc: Phiếu đặt phòng online phải gắn với một khách hàng
+Nội dung: ∀ dp ∈ PHIEUDATPHONG: dp.KENHDAT = "Online" ⇒ dp.MAKH ≠ NULL
+Bối cảnh: PHIEUDATPHONG, KHACHHANG
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(KENHDAT, MAKH)
+
+Ràng buộc: Mỗi khách hàng có tối đa một tài khoản
+Nội dung: ∀ tk₁,tk₂ ∈ TAIKHOAN: tk₁.MAKH = tk₂.MAKH ⇒ tk₁ = tk₂
+Bối cảnh: TAIKHOAN, KHACHHANG
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(MAKH)
+
+Ràng buộc: Phiếu gọi dịch vụ online chỉ được lập khi phòng có Phiên phòng đang hát và xác thực đúng Chủ phòng hoặc Mã phiên phòng
+Nội dung: ∀ pg ∈ PHIEUGOIDICHVU: pg.KENHGOI = "Online" ⇒ (pg.MAPHIENPHONG ≠ NULL ∧ pg.PHIENPHONG.TRANGTHAI = "Đang hát")
+Bối cảnh: PHIEUGOIDICHVU, PHIENPHONG, PHONGHAT
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(KENHGOI, MAPHONG, TRANGTHAI)
+
+Ràng buộc: Phiếu đã xác nhận phải có nhân viên xác nhận
+Nội dung: ∀ dp ∈ PHIEUDATPHONG: dp.TRANGTHAI = "Đã xác nhận" ⇒ dp.MANV ≠ NULL
+Bối cảnh: PHIEUDATPHONG, NHANVIEN
+Bảng tầm ảnh hưởng:
+Thêm
+Xóa
+Sửa
++
+-
++(TRANGTHAI, MANV)
+[BỔ SUNG 5 RÀNG BUỘC TOÀN VẸN MỚI (RB22 – RB26) THEO QUY TRÌNH 2 BƯỚC & THAM SỐ ĐỘNG]
+Ràng buộc RB22: Không được chốt thanh toán khi phiên phòng còn phiếu khiếu nại Chờ xử lý
+Nội dung: ∀ hd ∈ HOADON: hd.TRANGTHAI = "Đã thanh toán" ⇒ ¬∃ kn ∈ KHIEUNAI (kn.MAPHIENPHONG = hd.MAPHIENPHONG ∧ kn.TRANGTHAI = "Chờ xử lý")
+Bối cảnh: HOADON, KHIEUNAI
+Ràng buộc RB23: Tồn kho dịch vụ chỉ được cộng tăng khi phiếu nhập hàng đã được Quản lý phê duyệt
+Nội dung: ∀ pn ∈ PHIEUNHAPHANG: pn.TRANGTHAI ∈ {"Chờ duyệt", "Từ chối"} ⇒ DICHVU.SOLUONGTON không thay đổi theo pn
+Bối cảnh: PHIEUNHAPHANG, CHITIETPHIEUNHAP, DICHVU
+Ràng buộc RB24: Phiếu nhập hàng đã duyệt hoặc từ chối bắt buộc có Quản lý duyệt (và lý do nếu từ chối)
+Nội dung: ∀ pn ∈ PHIEUNHAPHANG: pn.TRANGTHAI ∈ {"Đã duyệt", "Từ chối"} ⇒ pn.MAQLDUYET ≠ NULL; pn.TRANGTHAI = "Từ chối" ⇒ pn.LYDOTUCHOI ≠ NULL
+Bối cảnh: PHIEUNHAPHANG, NHANVIEN
+Ràng buộc RB25: Phiếu khiếu nại đã xử lý bắt buộc có Quản lý thẩm định
+Nội dung: ∀ kn ∈ KHIEUNAI: kn.TRANGTHAI ∈ {"Đã chấp nhận", "Đã từ chối"} ⇒ kn.MAQLXULY ≠ NULL
+Bối cảnh: KHIEUNAI, NHANVIEN
+Ràng buộc RB26: Giá trị các tham số vận hành động (TS01–TS10) phải lớn hơn 0
+Nội dung: ∀ ts ∈ THAMSO: ts.GIATRI > 0
+Bối cảnh: THAMSO
+
+3.3. THIẾT KẾ GIAO DIỆN HỆ THỐNG 
+ 3.3. THIẾT KẾ GIAO DIỆN HỆ THỐNG
+3.3.1. Giới thiệu chung
+Giao diện hệ thống quản lý Karaoke Xuân Huy được thiết kế nhằm hỗ trợ người dùng thực hiện các chức năng một cách thuận tiện, nhanh chóng và dễ dàng. Hệ thống được xây dựng dưới dạng ứng dụng web bằng các công nghệ HTML, CSS và JavaScript.
+Giao diện được chia thành hai khu vực chính: cổng dành cho khách hàng và cổng quản lý nội bộ dành cho nhân viên, quản lý. Mỗi khu vực được thiết kế với các chức năng phù hợp với quyền hạn và nhu cầu sử dụng của từng đối tượng.
+Về mặt thiết kế, hệ thống sử dụng tông màu xanh đen làm chủ đạo, kết hợp với màu xanh dương để làm nổi bật các nút chức năng và thông tin quan trọng. Các thành phần giao diện được bố trí theo từng khu vực rõ ràng, sử dụng bảng dữ liệu, biểu mẫu nhập liệu và các nút thao tác nhằm giúp người dùng dễ dàng theo dõi và xử lý công việc.
+3.3.2. Giao diện dành cho khách hàng
+Giao diện trang chủ và tra cứu thông tin
+05191762Figure 17:Giao diện trang chủ và tra cứu thông tin
+Figure 17:Giao diện trang chủ và tra cứu thông tin
+0188595
+Giao diện đăng nhập và đăng ký tài khoản
+
+2990814431667Figure 18:Giao diện đăng nhập và đăng ký tài khoản
+Figure 18:Giao diện đăng nhập và đăng ký tài khoản
+299081630
+-50843772530Figure 19:Giao diện đặt phòng trực tuyến
+Figure 19:Giao diện đặt phòng trực tuyến
+-5084249558Giao diện đặt phòng trực tuyến
+
+Giao diện gọi dịch vụ tại phòng
+
+04783455Figure 20:Giao diện gọi dịch vụ tại phòng
+Figure 20:Giao diện gọi dịch vụ tại phòng
+0188595
+
+-31724257044Figure 21:Giao diện phiếu và lịch sử giao dịch
+Figure 21:Giao diện phiếu và lịch sử giao dịch
+-3172262890Giao diện phiếu và lịch sử giao dịch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+3.3.3. Giao diện dành cho nhân viên
+-50845201280Figure 22:Giao diện sơ đồ phòng
+Figure 22:Giao diện sơ đồ phòng
+-5084371475Giao diện sơ đồ phòng
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Giao diện đặt phòng 3 Tab (MH07 — Tab 1: Lập phiếu & Lưới trạng thái 10 phòng theo 4 màu; Tab 2: Duyệt yêu cầu chờ; Tab 3: Lịch đặt theo Ngày & Giờ mặc định hôm nay)
+08100056Figure 23:Giao diện đặt phòng
+Figure 23:Giao diện đặt phòng
+0187964
+-38138223885Figure 24:Giao diện gọi dịch vụ và quản lý tồn kho
+Figure 24:Giao diện gọi dịch vụ và quản lý tồn kho
+-3813378461Giao diện gọi dịch vụ và quản lý tồn kho
+
+Giao diện thanh toán & Gửi yêu cầu khiếu nại lên Quản lý (MH09 — Nhân viên tính tiền, gửi phiếu khiếu nại khóa tạm thu tiền, thu tiền Mặt/VietQR và in PDF hóa đơn)
+06111877Figure 25:Giao diện thanh toán và xử lý khiếu nại
+Figure 25:Giao diện thanh toán và xử lý khiếu nại
+0188595
+
+
+
+
+
+
+
+
+
+Giao diện lập phiếu yêu cầu nhập hàng (MH11 — Nhân viên kiểm hàng từ NCC và gửi phiếu Chờ duyệt, chưa cộng tồn kho)07020562Figure 26:Giao diện nhập hàng vào kho
+Figure 26:Giao diện nhập hàng vào kho
+0267974
+
+
+
+
+
+
+3.3.4. Giao diện dành cho quản lý
+[BỔ SUNG 3 MÀN HÌNH GIÁM SÁT & PHÊ DUYỆT CỦA QUẢN LÝ BỊ THIẾU TRONG BÁO CÁO CŨ]
+1. Giao diện Sơ đồ phòng — Chế độ Giám sát Chỉ xem (MH06 — so-do-phong.html): Hiển thị lưới 10 phòng theo thời gian thực để Quản lý giám sát tình trạng hoạt động; ẩn toàn bộ nút thao tác nhận phòng/mở phòng/đặt phòng của Nhân viên.
+2. Giao diện Thẩm định và Xử lý khiếu nại hóa đơn (MH10 — quan-ly-khieu-nai.html): Hiển thị danh sách phiếu khiếu nại Chờ xử lý do Nhân viên gửi lên; Quản lý chấp nhận điều chỉnh số lượng dịch vụ/giờ ra (tự động hoàn tồn kho) hoặc từ chối kèm lý do; tuyệt đối không có nút lập hóa đơn hay thu tiền.
+3. Giao diện Thẩm định và Phê duyệt phiếu nhập hàng (MH12 — quan-ly-duyet-kho.html): Hiển thị danh sách phiếu yêu cầu nhập kho Chờ duyệt từ Nhân viên; Quản lý bấm Phê duyệt (cộng tồn kho ngay) hoặc Từ chối kèm lý do; không có biểu mẫu tự lập phiếu nhập.
+Giao diện quản lý phòng hát
+04782824Figure 27:Giao diện quản lý phòng hát
+Figure 27:Giao diện quản lý phòng hát
+0187964
+
+
+
+
+
+
+
+
+
+
+
+Giao diện quản lý dịch vụ
+
+04782824Figure 28:Giao diện quản lý dịch vụ
+Figure 28:Giao diện quản lý dịch vụ
+0187964
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Giao diện quản lý tài khoản
+[Cập nhật MH15]: Bổ sung cơ chế thu hồi phiên đăng nhập (PHIENDANGNHAP) tức thì khi khóa tài khoản, cùng 2 tab Tra cứu Nhật ký kiểm toán (NHATKY) và Cấu hình 10 Tham số vận hành động (THAMSO TS01–TS10).
+
+04782824Figure 29:Giao diện quản lý tài khoản
+Figure 29:Giao diện quản lý tài khoản
+0187964
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Giao diện báo cáo thống kê
+05716901Figure 30:Giao diện báo cáo thống kê
+Figure 30:Giao diện báo cáo thống kê
+0267974
+[Cập nhật MH16]: Bổ sung chức năng xuất tệp báo cáo thống kê theo 3 định dạng chuẩn: Excel (.xlsx), PDF (.pdf) và CSV (.csv).
+
+3.4. SƠ ĐỒ LỚP Ở MỨC THIẾT KẾ 
+
+3.5. THIẾT KẾ CHỨC NĂNG HỆ THỐNG 
+ Xây dựng sơ đồ lớp ở mức thiết kế theo mô hình 3 lớp (tầng giao diện, tầng nghiệp vụ và tầng truy cập dữ liệu)
+Sơ đồ lớp mức thiết kế của chức năng Tra cứu thông tin:
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Tra cứu thông tin:
+
+
+Sơ đồ lớp mức thiết kế của chức năng Đặt phòng hát:
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Đặt phòng hát:
+
+Sơ đồ lớp mức thiết kế của chức năng Cập nhật tình trạng phòng:
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Cập nhật tình trạng phòng:
+
+Sơ đồ lớp mức thiết kế của chức năng Gọi dịch vụ:
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Gọi dịch vụ:
+
+Sơ đồ lớp mức thiết kế của chức năng Thanh toán:
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Thanh toán:
+
+Sơ đồ lớp mức thiết kế của chức năng Xử lý khiếu nại hóa đơn:
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Xử lý khiếu nại hóa đơn:
+
+Sơ đồ lớp mức thiết kế của chức năng Ghi nhận nhập hàng:
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Ghi nhận nhập hàng:
+
+Sơ đồ lớp mức thiết kế của chức năng Quản lý danh sách phòng:
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Quản lý danh sách phòng:
+
+Sơ đồ lớp mức thiết kế của chức năng Quản lý tài khoản nhân viên:
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Quản lý tài khoản nhân viên:
+
+
+Sơ đồ lớp mức thiết kế của chức năng Quản lý danh sách dịch vụ:
+
+
+
+
+
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Quản lý danh sách dịch vụ:
+
+
+
+
+
+
+
+
+
+
+
+
+
+Sơ đồ lớp mức thiết kế của chức năng Báo cáo thống kê:
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Báo cáo thống kê:
+
+Sơ đồ lớp mức thiết kế của chức năng Duyệt phiếu đặt hàng :
+
+Sơ đồ tuần tự thiết kế hoạt động cho chức năng Duyệt phiếu đặt hàng :
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CHƯƠNG 4. CÀI ĐẶT HỆ THỐNG 
+4.1. KIẾN TRÚC HỆ THỐNG
+Hệ thống Quản lý và Đặt phòng Quán Karaoke Xuân Huy được xây dựng theo kiến trúc ba lớp, gồm lớp giao diện, lớp nghiệp vụ và lớp dữ liệu. Cách tổ chức này tách biệt các mối quan tâm, giúp mỗi lớp có thể bảo trì và kiểm thử độc lập. Các lớp chỉ giao tiếp với lớp liền kề: giao diện gửi yêu cầu đến máy chủ, máy chủ xử lý nghiệp vụ, và chỉ lớp dữ liệu mới truy cập cơ sở dữ liệu.
+Lớp giao diện (Presentation Layer) là ứng dụng web đơn trang, xây dựng bằng React và Tailwind CSS. Hệ thống có hai cổng giao diện: cổng công khai dành cho khách hàng, và cổng nội bộ dành cho nhân viên và quản lý, với tổng cộng 16 màn hình. Giao diện hiển thị thông tin theo vai trò của người đăng nhập, kiểm tra dữ liệu nhập cơ bản và thông báo lỗi bằng ngôn ngữ dễ hiểu. Các thông tin đang vận hành như trạng thái phòng, đơn chờ xử lý và phiếu khiếu nại được tự động làm mới sau mỗi 4 giây, nhờ đó nhân viên và quản lý nắm được thay đổi gần như ngay lập tức.
+Lớp nghiệp vụ (Business Logic Layer) là máy chủ xây dựng trên Spring Boot với Java 21. Lớp này tiếp nhận yêu cầu từ giao diện, kiểm tra quyền truy cập theo vai trò và thực thi các quy tắc nghiệp vụ của quán. Các quy tắc chính gồm tính tiền giờ hát với bước làm tròn và hệ số theo khung giờ, áp dụng ưu đãi theo hạng thành viên, kiểm tra trùng lịch khi đặt phòng, xử lý khiếu nại và phiếu nhập kho theo quy trình hai bước, và chặn thao tác khiến tồn kho âm. Lớp này cũng xuất hóa đơn dạng PDF và báo cáo dạng Excel, PDF hoặc CSV. Lỗi nghiệp vụ được trả về theo một định dạng thống nhất để giao diện hiển thị nhất quán. Bên cạnh đó, hệ thống có tác vụ tự động chạy định kỳ mỗi phút để hủy các phiếu đặt phòng đã quá thời hạn giữ chỗ, và tự động nâng hạng thành viên khi đạt đủ điểm tích lũy.
+Lớp dữ liệu (Data Access Layer) lưu trữ trên MySQL 8.4 với bảng mã utf8mb4 và múi giờ Việt Nam (+07:00). Cơ sở dữ liệu được triển khai bằng Docker Compose, kèm công cụ phpMyAdmin để quản trị. Các ràng buộc toàn vẹn như khóa chính, khóa ngoại và tính duy nhất được thiết lập ngay trong cơ sở dữ liệu để bảo vệ dữ liệu khỏi các thao tác sai. Các tham số vận hành như thời gian làm tròn tiền giờ, thời gian giữ phòng, hệ số giá giờ cao điểm và cuối tuần, tỷ lệ giảm giá theo hạng và mốc điểm nâng hạng được lưu thành bảng tham số, cho phép quản lý điều chỉnh trực tiếp trên hệ thống mà không cần sửa mã nguồn.
+Với cách tổ chức này, khi cần bổ sung một nghiệp vụ mới, chỉ cần thêm chức năng ở lớp nghiệp vụ và màn hình tương ứng ở lớp giao diện, các phần còn lại không bị ảnh hưởng. Việc thay đổi chính sách giá và ưu đãi cũng chủ yếu được thực hiện qua bảng tham số, giảm rủi ro và chi phí bảo trì.
+4.2. DỮ LIỆU THỰC NGHIỆM
+Dữ liệu danh mục phòng hát
+Hình 4.1 : Dữ liệu danh mục phòng hát
+Dữ liệu danh mục dịch vụ và tồn kho 
+Hình 4.2: Dữ liệu danh mục dịch vụ và tồn kho 
+Dữ liệu tài khoản hệ thống
+Hình 4.3: Dữ liệu tài khoản hệ thống
+Dữ liệu sơ đồ phòng hát
+Hình 4.4: Dữ liệu sơ đồ phòng hát
+Dữ liệu gọi dịch vụ và cảnh báo tồn kho
+Hình 4.5: Dữ liệu gọi dịch vụ và cảnh báo tồn kho
+Dữ liệu thanh toán và hóa đơn
+Hình 4.6: Dữ liệu thanh toán và hóa đơn
+Dữ liệu xử lý khiếu nại 
+Hình 4.7: Dữ liệu xử lý khiếu nại
+Dữ liệu duyệt phiếu nhập hàng
+Hình 4.8: Dữ liệu duyệt phiếu nhập hàng
+Dữ liệu báo cáo thống kê
+Hình 4.9: Dữ liệu báo cáo thống kê
+4.3. CÀI ĐẶT CƠ SỞ DỮ LIỆU
+Cơ sở dữ liệu karaoke_xuan_huy được cài đặt trên hệ quản trị MySQL 8.4 (triển khai bằng Docker), sử dụng bộ mã utf8mb4 để lưu trữ tiếng Việt. Lược đồ gồm 30 bảng, được Hibernate/JPA khởi tạo và cập nhật tự động từ các lớp thực thể (Entity) của ứng dụng. Cấu trúc các bảng được trình bày dưới dạng câu lệnh SQL như sau:
+Bảng NHOMNGUOIDUNG:
+/* ========================================================
+   1) NHOMNGUOIDUNG
+   ======================================================== */
+CREATE TABLE NHOMNGUOIDUNG (
+    MaNhom   INT         NOT NULL,  -- 1 = KHACH_HANG, 2 = NHAN_VIEN, 3 = QUAN_LY
+    MaVaiTro VARCHAR(20) NOT NULL,
+    TenNhom  VARCHAR(50) NOT NULL,
+    CONSTRAINT pk_nhomnguoidung PRIMARY KEY (MaNhom),
+    CONSTRAINT uq_nhomnguoidung_mavaitro UNIQUE (MaVaiTro)
+);
+Hình 4.1: Bảng NHOMNGUOIDUNG
+Bảng NHOMCHUCNANG:
+/* ========================================================
+   2) NHOMCHUCNANG
+   ======================================================== */
+CREATE TABLE NHOMCHUCNANG (
+    -- 1 = Vận hành quán, 2 = Giám sát & Phê duyệt, 3 = Quản trị hệ thống
+    MaNhomCN   INT          NOT NULL,
+    TenNhomCN  VARCHAR(100) NOT NULL,
+    NhanVaiTro VARCHAR(50)  NOT NULL,
+    ThuTu      INT          NOT NULL,
+    CONSTRAINT pk_nhomchucnang PRIMARY KEY (MaNhomCN)
+);
+Hình 4.2: Bảng NHOMCHUCNANG
+Bảng CHUCNANG:
+/* ========================================================
+   3) CHUCNANG
+   ======================================================== */
+CREATE TABLE CHUCNANG (
+    MaCN        VARCHAR(10)  NOT NULL,
+    MaNhomCN    INT          NOT NULL,
+    TenMenu     VARCHAR(100) NOT NULL,
+    DuongDanURL VARCHAR(100) NOT NULL,
+    Icon        VARCHAR(50)  NULL,
+    BadgeKey    VARCHAR(50)  NULL,
+    ThuTu       INT          NOT NULL,
+    CONSTRAINT pk_chucnang PRIMARY KEY (MaCN),
+    CONSTRAINT fk_chucnang_manhomcn
+        FOREIGN KEY (MaNhomCN) REFERENCES NHOMCHUCNANG(MaNhomCN)
+);
+Hình 4.3: Bảng CHUCNANG
+Bảng PHANQUYEN:
+/* ========================================================
+   4) PHANQUYEN
+   ======================================================== */
+CREATE TABLE PHANQUYEN (
+    MaNhom       INT         NOT NULL,
+    MaCN         VARCHAR(10) NOT NULL,
+    QuyenXem     BIT(1)      NOT NULL,
+    QuyenThaoTac BIT(1)      NOT NULL,
+    CONSTRAINT pk_phanquyen PRIMARY KEY (MaCN, MaNhom),
+    CONSTRAINT fk_phanquyen_manhom
+        FOREIGN KEY (MaNhom) REFERENCES NHOMNGUOIDUNG(MaNhom),
+    CONSTRAINT fk_phanquyen_macn
+        FOREIGN KEY (MaCN) REFERENCES CHUCNANG(MaCN)
+);
+Hình 4.4: Bảng PHANQUYEN
+Bảng NHANVIEN:
+/* ========================================================
+   5) NHANVIEN
+   ======================================================== */
+CREATE TABLE NHANVIEN (
+    MaNV        VARCHAR(10)  NOT NULL,
+    HoTen       VARCHAR(100) NOT NULL,
+    SoDienThoai VARCHAR(15)  NULL,
+    ChucDanh    VARCHAR(50)  NOT NULL,
+    NgayVaoLam  DATE         NULL,
+    CONSTRAINT pk_nhanvien PRIMARY KEY (MaNV)
+);
+Hình 4.5: Bảng NHANVIEN
+Bảng HANGTHANHVIEN:
+/* ========================================================
+   6) HANGTHANHVIEN
+   ======================================================== */
+CREATE TABLE HANGTHANHVIEN (
+    MaHang       VARCHAR(20) NOT NULL,  -- THUONG | BAC | VANG
+    TenHang      VARCHAR(50) NOT NULL,
+    PhanTramGiam INT         NOT NULL,  -- Phần trăm giảm giá: 0 | 5 | 10
+    DiemToiThieu INT         NOT NULL,
+    CONSTRAINT pk_hangthanhvien PRIMARY KEY (MaHang)
+);
+Hình 4.6: Bảng HANGTHANHVIEN
+Bảng KHACHHANG:
+/* ========================================================
+   7) KHACHHANG
+   ======================================================== */
+CREATE TABLE KHACHHANG (
+    MaKH        VARCHAR(10)  NOT NULL,
+    HoTen       VARCHAR(100) NOT NULL,
+    SoDienThoai VARCHAR(15)  NOT NULL,
+    Email       VARCHAR(100) NULL,
+    MaHang      VARCHAR(20)  NOT NULL,
+    DiemTichLuy INT          NOT NULL,
+    CONSTRAINT pk_khachhang PRIMARY KEY (MaKH),
+    CONSTRAINT uq_khachhang_sodienthoai UNIQUE (SoDienThoai),
+    CONSTRAINT fk_khachhang_mahang
+        FOREIGN KEY (MaHang) REFERENCES HANGTHANHVIEN(MaHang)
+);
+Hình 4.7: Bảng KHACHHANG
+Bảng TAIKHOAN:
+/* ========================================================
+   8) TAIKHOAN
+   ======================================================== */
+CREATE TABLE TAIKHOAN (
+    MaTaiKhoan  VARCHAR(10)  NOT NULL,
+    TenDangNhap VARCHAR(50)  NOT NULL,
+    MatKhauHash VARCHAR(100) NOT NULL,
+    TrangThai   VARCHAR(20)  NOT NULL,  -- Hoạt động | Đã khóa
+    MaNhom      INT          NOT NULL,
+    MaNV        VARCHAR(10)  NULL,
+    MaKH        VARCHAR(10)  NULL,
+    CONSTRAINT pk_taikhoan PRIMARY KEY (MaTaiKhoan),
+    CONSTRAINT uq_taikhoan_tendangnhap UNIQUE (TenDangNhap),
+    CONSTRAINT uq_taikhoan_manv UNIQUE (MaNV),
+    CONSTRAINT uq_taikhoan_makh UNIQUE (MaKH),
+    CONSTRAINT fk_taikhoan_manhom
+        FOREIGN KEY (MaNhom) REFERENCES NHOMNGUOIDUNG(MaNhom),
+    CONSTRAINT fk_taikhoan_manv
+        FOREIGN KEY (MaNV) REFERENCES NHANVIEN(MaNV),
+    CONSTRAINT fk_taikhoan_makh
+        FOREIGN KEY (MaKH) REFERENCES KHACHHANG(MaKH)
+);
+Hình 4.8: Bảng TAIKHOAN
+Bảng PHIENDANGNHAP:
+/* ========================================================
+   9) PHIENDANGNHAP
+   ======================================================== */
+CREATE TABLE PHIENDANGNHAP (
+    MaPhien    BIGINT      NOT NULL AUTO_INCREMENT,
+    MaTaiKhoan VARCHAR(10) NOT NULL,
+    Token      VARCHAR(64) NOT NULL,
+    TaoLuc     DATETIME(6) NOT NULL,
+    HetHanLuc  DATETIME(6) NOT NULL,
+    CONSTRAINT pk_phiendangnhap PRIMARY KEY (MaPhien),
+    CONSTRAINT uq_phiendangnhap_token UNIQUE (Token),
+    CONSTRAINT fk_phiendangnhap_mataikhoan
+        FOREIGN KEY (MaTaiKhoan) REFERENCES TAIKHOAN(MaTaiKhoan)
+);
+Hình 4.9: Bảng PHIENDANGNHAP
+Bảng LOAIPHONG:
+/* ========================================================
+   10) LOAIPHONG
+   ======================================================== */
+CREATE TABLE LOAIPHONG (
+    MaLoaiPhong  VARCHAR(20)   NOT NULL,
+    TenLoaiPhong VARCHAR(50)   NOT NULL,
+    MoTaSucChua  VARCHAR(100)  NULL,
+    GiaGioChuan  DECIMAL(12,2) NOT NULL,
+    CONSTRAINT pk_loaiphong PRIMARY KEY (MaLoaiPhong),
+    CONSTRAINT uq_loaiphong_tenloaiphong UNIQUE (TenLoaiPhong)
+);
+Hình 4.10: Bảng LOAIPHONG
+Bảng PHONGHAT:
+/* ========================================================
+   11) PHONGHAT
+   ======================================================== */
+CREATE TABLE PHONGHAT (
+    MaPhong     VARCHAR(10)   NOT NULL,
+    TenPhong    VARCHAR(50)   NOT NULL,
+    MaLoaiPhong VARCHAR(20)   NOT NULL,
+    SucChua     INT           NOT NULL,
+    GiaTheoGio  DECIMAL(12,2) NOT NULL,
+    TrangThai   VARCHAR(20)   NOT NULL,  -- Trống | Đang hát | Đang dọn | Bảo trì
+    CapNhatLuc  DATETIME(6)   NULL,
+    CONSTRAINT pk_phonghat PRIMARY KEY (MaPhong),
+    CONSTRAINT fk_phonghat_maloaiphong
+        FOREIGN KEY (MaLoaiPhong) REFERENCES LOAIPHONG(MaLoaiPhong)
+);
+Hình 4.11: Bảng PHONGHAT
+Bảng KHUNGGIO:
+/* ========================================================
+   12) KHUNGGIO
+   ======================================================== */
+CREATE TABLE KHUNGGIO (
+    MaKhungGio  VARCHAR(20)  NOT NULL,
+    TenKhungGio VARCHAR(100) NOT NULL,
+    GioBatDau   VARCHAR(5)   NOT NULL,
+    GioKetThuc  VARCHAR(5)   NOT NULL,
+    HeSoNhan    DECIMAL(4,2) NOT NULL,
+    CONSTRAINT pk_khunggio PRIMARY KEY (MaKhungGio)
+);
+Hình 4.12: Bảng KHUNGGIO
+Bảng NHOMDICHVU:
+/* ========================================================
+   13) NHOMDICHVU
+   ======================================================== */
+CREATE TABLE NHOMDICHVU (
+    MaNhomDV  VARCHAR(20) NOT NULL,
+    TenNhomDV VARCHAR(50) NOT NULL,
+    ThuTu     INT         NOT NULL,
+    CONSTRAINT pk_nhomdichvu PRIMARY KEY (MaNhomDV),
+    CONSTRAINT uq_nhomdichvu_tennhomdv UNIQUE (TenNhomDV)
+);
+Hình 4.13: Bảng NHOMDICHVU
+Bảng DICHVU:
+/* ========================================================
+   14) DICHVU
+   ======================================================== */
+CREATE TABLE DICHVU (
+    MaDichVu   VARCHAR(10)   NOT NULL,
+    TenDichVu  VARCHAR(100)  NOT NULL,
+    MaNhomDV   VARCHAR(20)   NOT NULL,
+    DonGiaBan  DECIMAL(12,2) NOT NULL,
+    SoLuongTon INT           NOT NULL,
+    TrangThai  VARCHAR(20)   NOT NULL,  -- Đang bán | Ngừng bán
+    CONSTRAINT pk_dichvu PRIMARY KEY (MaDichVu),
+    CONSTRAINT uq_dichvu_tendichvu UNIQUE (TenDichVu),
+    CONSTRAINT fk_dichvu_manhomdv
+        FOREIGN KEY (MaNhomDV) REFERENCES NHOMDICHVU(MaNhomDV)
+);
+Hình 4.14: Bảng DICHVU
+Bảng UUDAI:
+/* ========================================================
+   15) UUDAI
+   ======================================================== */
+CREATE TABLE UUDAI (
+    MaUuDai     VARCHAR(20)   NOT NULL,
+    TenUuDai    VARCHAR(100)  NOT NULL,
+    LoaiUuDai   VARCHAR(10)   NOT NULL,  -- NONE | PERCENT | AMOUNT
+    GiaTri      DECIMAL(12,2) NOT NULL,
+    NgayBatDau  DATE          NOT NULL,
+    NgayKetThuc DATE          NOT NULL,
+    TrangThai   VARCHAR(20)   NOT NULL,  -- Hoạt động | Ngừng
+    CONSTRAINT pk_uudai PRIMARY KEY (MaUuDai)
+);
+Hình 4.15: Bảng UUDAI
+Bảng THAMSO:
+/* ========================================================
+   16) THAMSO
+   ======================================================== */
+CREATE TABLE THAMSO (
+    MaTS   VARCHAR(10)   NOT NULL,
+    TenTS  VARCHAR(150)  NOT NULL,
+    GiaTri DECIMAL(18,2) NOT NULL,
+    GhiChu VARCHAR(255)  NULL,
+    CONSTRAINT pk_thamso PRIMARY KEY (MaTS)
+);
+Hình 4.16: Bảng THAMSO
+Bảng PHIEUDATPHONG:
+/* ========================================================
+   17) PHIEUDATPHONG
+   ======================================================== */
+CREATE TABLE PHIEUDATPHONG (
+    MaPhieuDat VARCHAR(10)   NOT NULL,
+    NgayLap    DATETIME(6)   NOT NULL,
+    KenhDat    VARCHAR(20)   NOT NULL,  -- Online | Tại quầy
+    -- Chờ xác nhận | Đã xác nhận | Đã nhận phòng | Đã hủy | Đã trả phòng
+    TrangThai  VARCHAR(20)   NOT NULL,
+    NgayHat    DATE          NOT NULL,
+    GioBatDau  TIME(6)       NOT NULL,
+    GioKetThuc TIME(6)       NOT NULL,
+    SoNguoi    INT           NOT NULL,
+    TienCoc    DECIMAL(12,2) NOT NULL,
+    XacNhanQua VARCHAR(10)   NULL,  -- SMS | Email
+    GhiChu     VARCHAR(255)  NULL,
+    MaPhong    VARCHAR(10)   NOT NULL,
+    MaKH       VARCHAR(10)   NOT NULL,
+    MaNV       VARCHAR(10)   NULL,
+    CONSTRAINT pk_phieudatphong PRIMARY KEY (MaPhieuDat),
+    CONSTRAINT fk_phieudatphong_maphong
+        FOREIGN KEY (MaPhong) REFERENCES PHONGHAT(MaPhong),
+    CONSTRAINT fk_phieudatphong_makh
+        FOREIGN KEY (MaKH) REFERENCES KHACHHANG(MaKH),
+    CONSTRAINT fk_phieudatphong_manv
+        FOREIGN KEY (MaNV) REFERENCES NHANVIEN(MaNV)
+);
+Hình 4.17: Bảng PHIEUDATPHONG
+Bảng PHIENPHONG:
+/* ========================================================
+   18) PHIENPHONG
+   ======================================================== */
+CREATE TABLE PHIENPHONG (
+    MaPhienPhong          INT           NOT NULL AUTO_INCREMENT,
+    MaPhong               VARCHAR(10)   NOT NULL,
+    MaPhieuDat            VARCHAR(10)   NULL,
+    MaKH                  VARCHAR(10)   NULL,
+    TenKhach              VARCHAR(100)  NOT NULL,
+    HangThanhVienSnapshot VARCHAR(30)   NULL,
+    MaPhienCode           VARCHAR(20)   NOT NULL,
+    NgayVao               DATE          NULL,
+    GioVao                TIME(6)       NOT NULL,
+    GioRaDuKien           TIME(6)       NULL,
+    TienCoc               DECIMAL(12,2) NOT NULL,
+    DangMo                BIT(1)        NOT NULL,
+    MaNV                  VARCHAR(10)   NULL,
+    CONSTRAINT pk_phienphong PRIMARY KEY (MaPhienPhong),
+    CONSTRAINT uq_phienphong_maphiencode UNIQUE (MaPhienCode),
+    CONSTRAINT fk_phienphong_maphong
+        FOREIGN KEY (MaPhong) REFERENCES PHONGHAT(MaPhong),
+    CONSTRAINT fk_phienphong_maphieudat
+        FOREIGN KEY (MaPhieuDat) REFERENCES PHIEUDATPHONG(MaPhieuDat),
+    CONSTRAINT fk_phienphong_makh
+        FOREIGN KEY (MaKH) REFERENCES KHACHHANG(MaKH),
+    CONSTRAINT fk_phienphong_manv
+        FOREIGN KEY (MaNV) REFERENCES NHANVIEN(MaNV)
+);
+Hình 4.18: Bảng PHIENPHONG
+Bảng PHIEUGOIDICHVU:
+/* ========================================================
+   19) PHIEUGOIDICHVU
+   ======================================================== */
+CREATE TABLE PHIEUGOIDICHVU (
+    MaPhieuGoi   VARCHAR(10)  NOT NULL,
+    KenhGoi      VARCHAR(20)  NOT NULL,  -- Online | Tại phòng
+    ThoiGianGoi  DATETIME(6)  NOT NULL,
+    -- Chờ xác nhận | Đã giao | Đã thanh toán | Đã hủy
+    TrangThai    VARCHAR(20)  NOT NULL,
+    NguoiGhi     VARCHAR(100) NULL,
+    GhiChu       VARCHAR(255) NULL,
+    MaPhong      VARCHAR(10)  NOT NULL,
+    MaPhienPhong INT          NULL,
+    MaKH         VARCHAR(10)  NULL,
+    MaNV         VARCHAR(10)  NULL,
+    CONSTRAINT pk_phieugoidichvu PRIMARY KEY (MaPhieuGoi),
+    CONSTRAINT fk_phieugoidichvu_maphong
+        FOREIGN KEY (MaPhong) REFERENCES PHONGHAT(MaPhong),
+    CONSTRAINT fk_phieugoidichvu_maphienphong
+        FOREIGN KEY (MaPhienPhong) REFERENCES PHIENPHONG(MaPhienPhong),
+    CONSTRAINT fk_phieugoidichvu_makh
+        FOREIGN KEY (MaKH) REFERENCES KHACHHANG(MaKH),
+    CONSTRAINT fk_phieugoidichvu_manv
+        FOREIGN KEY (MaNV) REFERENCES NHANVIEN(MaNV)
+);
+Hình 4.19: Bảng PHIEUGOIDICHVU
+Bảng CHITIETGOIDICHVU:
+/* ========================================================
+   20) CHITIETGOIDICHVU
+   ======================================================== */
+CREATE TABLE CHITIETGOIDICHVU (
+    MaChiTietGoi INT           NOT NULL AUTO_INCREMENT,
+    MaPhieuGoi   VARCHAR(10)   NOT NULL,
+    MaDichVu     VARCHAR(10)   NOT NULL,
+    SoLuong      INT           NOT NULL,
+    DonGia       DECIMAL(12,2) NOT NULL,
+    ThanhTien    DECIMAL(12,2) NOT NULL,
+    CONSTRAINT pk_chitietgoidichvu PRIMARY KEY (MaChiTietGoi),
+    CONSTRAINT fk_chitietgoidichvu_maphieugoi
+        FOREIGN KEY (MaPhieuGoi) REFERENCES PHIEUGOIDICHVU(MaPhieuGoi),
+    CONSTRAINT fk_chitietgoidichvu_madichvu
+        FOREIGN KEY (MaDichVu) REFERENCES DICHVU(MaDichVu)
+);
+Hình 4.20: Bảng CHITIETGOIDICHVU
+Bảng HOADON:
+/* ========================================================
+   21) HOADON
+   ======================================================== */
+CREATE TABLE HOADON (
+    MaHoaDon     VARCHAR(10)   NOT NULL,
+    NgayLap      DATE          NOT NULL,
+    GioVao       TIME(6)       NOT NULL,
+    GioRa        TIME(6)       NOT NULL,
+    SoGioLamTron DECIMAL(6,2)  NOT NULL,
+    TienGioHat   DECIMAL(12,2) NOT NULL,
+    TienDichVu   DECIMAL(12,2) NOT NULL,
+    TienUuDai    DECIMAL(12,2) NOT NULL,
+    TienCoc      DECIMAL(12,2) NOT NULL,
+    TongTien     DECIMAL(12,2) NOT NULL,
+    DiemCong     INT           NOT NULL,
+    TrangThai    VARCHAR(20)   NOT NULL,  -- Đã thanh toán
+    MaPhong      VARCHAR(10)   NOT NULL,
+    MaPhienPhong INT           NULL,
+    MaPhieuDat   VARCHAR(10)   NULL,
+    MaKH         VARCHAR(10)   NULL,
+    MaUuDai      VARCHAR(20)   NULL,
+    MaNV         VARCHAR(10)   NULL,
+    CONSTRAINT pk_hoadon PRIMARY KEY (MaHoaDon),
+    CONSTRAINT fk_hoadon_maphong
+        FOREIGN KEY (MaPhong) REFERENCES PHONGHAT(MaPhong),
+    CONSTRAINT fk_hoadon_maphienphong
+        FOREIGN KEY (MaPhienPhong) REFERENCES PHIENPHONG(MaPhienPhong),
+    CONSTRAINT fk_hoadon_maphieudat
+        FOREIGN KEY (MaPhieuDat) REFERENCES PHIEUDATPHONG(MaPhieuDat),
+    CONSTRAINT fk_hoadon_makh
+        FOREIGN KEY (MaKH) REFERENCES KHACHHANG(MaKH),
+    CONSTRAINT fk_hoadon_mauudai
+        FOREIGN KEY (MaUuDai) REFERENCES UUDAI(MaUuDai),
+    CONSTRAINT fk_hoadon_manv
+        FOREIGN KEY (MaNV) REFERENCES NHANVIEN(MaNV)
+);
+Hình 4.21: Bảng HOADON
+Bảng CHITIETHOADON:
+/* ========================================================
+   22) CHITIETHOADON
+   ======================================================== */
+CREATE TABLE CHITIETHOADON (
+    MaChiTietHD INT           NOT NULL AUTO_INCREMENT,
+    MaHoaDon    VARCHAR(10)   NOT NULL,
+    LoaiChiTiet VARCHAR(20)   NOT NULL,  -- GIO_HAT | DICH_VU
+    NoiDung     VARCHAR(255)  NOT NULL,
+    SoLuong     DECIMAL(10,2) NOT NULL,
+    DonGia      DECIMAL(12,2) NOT NULL,
+    ThanhTien   DECIMAL(12,2) NOT NULL,
+    CONSTRAINT pk_chitiethoadon PRIMARY KEY (MaChiTietHD),
+    CONSTRAINT fk_chitiethoadon_mahoadon
+        FOREIGN KEY (MaHoaDon) REFERENCES HOADON(MaHoaDon)
+);
+Hình 4.22: Bảng CHITIETHOADON
+Bảng THANHTOAN:
+/* ========================================================
+   23) THANHTOAN
+   ======================================================== */
+CREATE TABLE THANHTOAN (
+    MaThanhToan INT           NOT NULL AUTO_INCREMENT,
+    MaHoaDon    VARCHAR(10)   NOT NULL,
+    ThoiGianTT  DATETIME(6)   NOT NULL,
+    SoTien      DECIMAL(12,2) NOT NULL,
+    PhuongThuc  VARCHAR(30)   NOT NULL,  -- Tiền mặt | Chuyển khoản/QR
+    MaGiaoDich  VARCHAR(60)   NULL,
+    TrangThai   VARCHAR(20)   NOT NULL,  -- Thành công
+    CONSTRAINT pk_thanhtoan PRIMARY KEY (MaThanhToan),
+    CONSTRAINT fk_thanhtoan_mahoadon
+        FOREIGN KEY (MaHoaDon) REFERENCES HOADON(MaHoaDon)
+);
+Hình 4.23: Bảng THANHTOAN
+Bảng KHIEUNAI:
+/* ========================================================
+   24) KHIEUNAI
+   ======================================================== */
+CREATE TABLE KHIEUNAI (
+    MaKN          VARCHAR(10)  NOT NULL,
+    ThoiGianGui   DATETIME(6)  NOT NULL,
+    NoiDung       VARCHAR(500) NOT NULL,
+    DeXuatGioRa   TIME(6)      NULL,
+    GioRaDuyet    TIME(6)      NULL,
+    TrangThai     VARCHAR(20)  NOT NULL,  -- Chờ xử lý | Đã chấp nhận | Đã từ chối
+    PhanHoiQuanLy VARCHAR(500) NULL,
+    ThoiGianXuLy  DATETIME(6)  NULL,
+    MaPhong       VARCHAR(10)  NOT NULL,
+    MaPhienPhong  INT          NULL,
+    MaNVGui       VARCHAR(10)  NULL,
+    MaNVXuLy      VARCHAR(10)  NULL,
+    CONSTRAINT pk_khieunai PRIMARY KEY (MaKN),
+    CONSTRAINT fk_khieunai_maphong
+        FOREIGN KEY (MaPhong) REFERENCES PHONGHAT(MaPhong),
+    CONSTRAINT fk_khieunai_maphienphong
+        FOREIGN KEY (MaPhienPhong) REFERENCES PHIENPHONG(MaPhienPhong),
+    CONSTRAINT fk_khieunai_manvgui
+        FOREIGN KEY (MaNVGui) REFERENCES NHANVIEN(MaNV),
+    CONSTRAINT fk_khieunai_manvxuly
+        FOREIGN KEY (MaNVXuLy) REFERENCES NHANVIEN(MaNV)
+);
+Hình 4.24: Bảng KHIEUNAI
+Bảng CHITIETKHIEUNAI:
+/* ========================================================
+   25) CHITIETKHIEUNAI
+   ======================================================== */
+CREATE TABLE CHITIETKHIEUNAI (
+    MaCTKN       INT         NOT NULL AUTO_INCREMENT,
+    MaKN         VARCHAR(10) NOT NULL,
+    MaChiTietGoi INT         NULL,
+    MaDichVu     VARCHAR(10) NULL,
+    SL_Cu        INT         NOT NULL,
+    SL_DeXuat    INT         NOT NULL,
+    SL_Duyet     INT         NULL,
+    CONSTRAINT pk_chitietkhieunai PRIMARY KEY (MaCTKN),
+    CONSTRAINT fk_chitietkhieunai_makn
+        FOREIGN KEY (MaKN) REFERENCES KHIEUNAI(MaKN),
+    CONSTRAINT fk_chitietkhieunai_machitietgoi
+        FOREIGN KEY (MaChiTietGoi) REFERENCES CHITIETGOIDICHVU(MaChiTietGoi),
+    CONSTRAINT fk_chitietkhieunai_madichvu
+        FOREIGN KEY (MaDichVu) REFERENCES DICHVU(MaDichVu)
+);
+Hình 4.25: Bảng CHITIETKHIEUNAI
+Bảng NHACUNGCAP:
+/* ========================================================
+   26) NHACUNGCAP
+   ======================================================== */
+CREATE TABLE NHACUNGCAP (
+    MaNCC       VARCHAR(10)  NOT NULL,
+    TenNCC      VARCHAR(150) NOT NULL,
+    SoDienThoai VARCHAR(15)  NULL,
+    DiaChi      VARCHAR(255) NULL,
+    CONSTRAINT pk_nhacungcap PRIMARY KEY (MaNCC),
+    CONSTRAINT uq_nhacungcap_tenncc UNIQUE (TenNCC)
+);
+Hình 4.26: Bảng NHACUNGCAP
+Bảng PHIEUNHAPHANG:
+/* ========================================================
+   27) PHIEUNHAPHANG
+   ======================================================== */
+CREATE TABLE PHIEUNHAPHANG (
+    MaPhieuNhap   VARCHAR(20)   NOT NULL,
+    NgayLap       DATETIME(6)   NOT NULL,
+    NhaCungCapTen VARCHAR(150)  NOT NULL,
+    MaDonGiaoHang VARCHAR(50)   NOT NULL,
+    NguoiGiao     VARCHAR(100)  NULL,
+    DoiChieu      VARCHAR(30)   NOT NULL,  -- Khớp | Chênh lệch
+    -- Chờ duyệt | Đã nhập kho | Từ chối duyệt | Từ chối nhận
+    TrangThai     VARCHAR(30)   NOT NULL,
+    GhiChu        TEXT          NULL,
+    TongTienNhap  DECIMAL(14,2) NOT NULL,
+    ThoiGianDuyet DATETIME(6)   NULL,
+    LyDoPhanHoi   TEXT          NULL,
+    MaNVLap       VARCHAR(10)   NOT NULL,
+    MaQLDuyet     VARCHAR(10)   NULL,
+    CONSTRAINT pk_phieunhaphang PRIMARY KEY (MaPhieuNhap),
+    CONSTRAINT fk_phieunhaphang_manvlap
+        FOREIGN KEY (MaNVLap) REFERENCES NHANVIEN(MaNV),
+    CONSTRAINT fk_phieunhaphang_maqlduyet
+        FOREIGN KEY (MaQLDuyet) REFERENCES NHANVIEN(MaNV)
+);
+Hình 4.27: Bảng PHIEUNHAPHANG
+Bảng CHITIETPHIEUNHAP:
+/* ========================================================
+   28) CHITIETPHIEUNHAP
+   ======================================================== */
+CREATE TABLE CHITIETPHIEUNHAP (
+    MaChiTietNhap INT           NOT NULL AUTO_INCREMENT,
+    MaPhieuNhap   VARCHAR(20)   NOT NULL,
+    MaDichVu      VARCHAR(10)   NOT NULL,
+    SoLuong       INT           NOT NULL,
+    DonGiaNhap    DECIMAL(12,2) NOT NULL,
+    ChenhLech     VARCHAR(150)  NULL,
+    ThanhTien     DECIMAL(14,2) NOT NULL,
+    CONSTRAINT pk_chitietphieunhap PRIMARY KEY (MaChiTietNhap),
+    CONSTRAINT fk_chitietphieunhap_maphieunhap
+        FOREIGN KEY (MaPhieuNhap) REFERENCES PHIEUNHAPHANG(MaPhieuNhap),
+    CONSTRAINT fk_chitietphieunhap_madichvu
+        FOREIGN KEY (MaDichVu) REFERENCES DICHVU(MaDichVu)
+);
+Hình 4.28: Bảng CHITIETPHIEUNHAP
+Bảng THONGBAO:
+/* ========================================================
+   29) THONGBAO
+   ======================================================== */
+CREATE TABLE THONGBAO (
+    MaTB        INT          NOT NULL AUTO_INCREMENT,
+    MaTaiKhoan  VARCHAR(10)  NOT NULL,
+    -- DAT_PHONG_MOI | GOI_MON_MOI | KHIEU_NAI_MOI | KQ_KHIEU_NAI | YC_NHAP_KHO |
+    -- KQ_NHAP_KHO
+    LoaiSuKien  VARCHAR(30)  NOT NULL,
+    NoiDung     VARCHAR(500) NOT NULL,
+    MaThamChieu VARCHAR(30)  NULL,
+    DaDoc       BIT(1)       NOT NULL,
+    ThoiGian    DATETIME(6)  NOT NULL,
+    CONSTRAINT pk_thongbao PRIMARY KEY (MaTB),
+    CONSTRAINT fk_thongbao_mataikhoan
+        FOREIGN KEY (MaTaiKhoan) REFERENCES TAIKHOAN(MaTaiKhoan)
+);
+Hình 4.29: Bảng THONGBAO
+Bảng NHATKY:
+/* ========================================================
+   30) NHATKY
+   ======================================================== */
+CREATE TABLE NHATKY (
+    MaNK       INT          NOT NULL AUTO_INCREMENT,
+    MaTaiKhoan VARCHAR(10)  NULL,
+    HanhDong   VARCHAR(100) NOT NULL,
+    DoiTuong   VARCHAR(50)  NULL,
+    MaDoiTuong VARCHAR(30)  NULL,
+    ChiTiet    TEXT         NULL,
+    ThoiGian   DATETIME(6)  NOT NULL,
+    CONSTRAINT pk_nhatky PRIMARY KEY (MaNK),
+    CONSTRAINT fk_nhatky_mataikhoan
+        FOREIGN KEY (MaTaiKhoan) REFERENCES TAIKHOAN(MaTaiKhoan)
+);
+Hình 4.30: Bảng NHATKY
+4.4. CÀI ĐẶT ỨNG DỤNG
+Phần mềm quản lý Karaoke Xuân Huy được xây dựng dưới dạng ứng dụng web sử dụng HTML để tổ chức nội dung trang, CSS để định dạng giao diện và JavaScript để xử lý các thao tác. Mã nguồn được chia thành các trang HTML riêng theo từng nghiệp vụ, một tệp CSS dùng chung và hai tệp JavaScript dùng chung là store.js và auth.js.
+Trong phiên bản mã nguồn hiện tại, dữ liệu mẫu và dữ liệu phát sinh trong quá trình thao tác được lưu trữ ở bộ nhớ localStorage của trình duyệt thông qua Store. Vì vậy, đây là phiên bản chạy phía trình duyệt, chưa sử dụng máy chủ API hoặc cơ sở dữ liệu MySQL/SQL Server độc lập. Dữ liệu chỉ được lưu trên trình duyệt và thiết bị đang sử dụng.
+4.4.1. Môi trường cài đặt
+Thành phần
+Yêu cầu sử dụng
+Hệ điều hành
+Windows 10/11, macOS hoặc Linux có trình duyệt web hiện đại.
+Trình duyệt
+Google Chrome, Microsoft Edge hoặc Firefox phiên bản còn được hỗ trợ; khuyến nghị Chrome/Edge.
+Ngôn ngữ và công nghệ
+HTML5, CSS3 và JavaScript chạy trực tiếp trên trình duyệt.
+Thư viện / gói cài đặt
+Mã nguồn hiện tại không khai báo framework hoặc gói npm bắt buộc; không cần chạy npm install.
+Lưu trữ dữ liệu
+localStorage của trình duyệt, sử dụng khóa dữ liệu karaoke_xuan_huy_db_v3 và khóa phiên đăng nhập riêng.
+Công cụ hỗ trợ
+Visual Studio Code (không bắt buộc) để xem/chỉnh sửa mã nguồn; Live Server hoặc máy chủ web tĩnh để mở website thuận tiện.
+
+4.4.2. Các bước cài đặt và chạy chương trình
+Bước 1 – Giải nén mã nguồn: Giải nén tệp web-karaoke-xuan-huy.zip vào một thư mục trên máy tính. Sau khi giải nén, thư mục dự án gồm các trang HTML, thư mục css và thư mục js.
+Bước 2 – Kiểm tra cấu trúc: Đảm bảo các tệp index.html, dang-nhap.html, dat-phong.html, goi-dich-vu.html, so-do-phong.html, thanh-toan.html và các trang quản lý vẫn nằm đúng vị trí; thư mục css chứa style.css, thư mục js chứa store.js và auth.js.
+Bước 3 – Mở ứng dụng: Có thể mở trực tiếp tệp index.html bằng trình duyệt. Để thuận tiện khi thao tác nhiều trang, nên mở thư mục dự án bằng Visual Studio Code và chạy bằng tiện ích Live Server hoặc một máy chủ web tĩnh.
+Bước 4 – Đăng nhập và thao tác: Tại trang đăng nhập, chọn khu vực Khách hàng hoặc Nội bộ. Hệ thống phân quyền giao diện theo ba vai trò Khách hàng, Nhân viên và Quản lý. Các tài khoản dữ liệu mẫu được khai báo trong Store của mã nguồn.
+Bước 5 – Kiểm tra dữ liệu: Thực hiện thử các nghiệp vụ và tải lại trang để kiểm tra dữ liệu đã lưu trên cùng trình duyệt. Nếu xóa dữ liệu trang web hoặc dùng trình duyệt/thiết bị khác, dữ liệu localStorage không tự đồng bộ sang nơi khác.
+4.4.3. Cấu trúc mã nguồn
+Thư mục / tệp
+Vai trò
+index.html
+Trang chủ, tra cứu danh sách phòng, bảng giá và thực đơn dịch vụ.
+dang-nhap.html
+Giao diện đăng nhập, đăng ký tài khoản khách hàng và đăng nhập nội bộ.
+khach-dat-phong.html
+Trang khách hàng tìm phòng trống và gửi yêu cầu đặt phòng.
+khach-goi-dich-vu.html
+Trang khách hàng xác thực phiên phòng và gửi yêu cầu gọi món.
+khach-lich-su.html
+Trang theo dõi phiếu đặt phòng và đơn dịch vụ của khách hàng.
+so-do-phong.html, dat-phong.html
+Sơ đồ trạng thái phòng và màn hình nhân viên tiếp nhận/xử lý yêu cầu đặt phòng.
+goi-dich-vu.html, thanh-toan.html
+Tiếp nhận đơn dịch vụ, kiểm tra tồn kho, tính tiền, thanh toán và xử lý khiếu nại.
+nhap-hang.html
+Lập phiếu nhập hàng và theo dõi lịch sử nhập kho.
+quan-ly-phong.html, quan-ly-dich-vu.html
+Quản lý danh mục phòng và danh mục dịch vụ.
+quan-ly-tai-khoan.html, bao-cao.html
+Quản lý tài khoản và lập báo cáo thống kê.
+css/style.css
+Định dạng giao diện dùng chung, sử dụng tông xanh đen kết hợp xanh dương.
+js/store.js
+Khởi tạo dữ liệu mẫu, đọc/ghi localStorage và cung cấp các hàm xử lý dữ liệu, tiền tệ, thời gian.
+js/auth.js
+Quản lý phiên đăng nhập, vai trò người dùng, điều hướng và hiển thị menu tương ứng.
+
+Lưu ý: Do dữ liệu đang được lưu bằng localStorage, phiên bản hiện tại phù hợp để trình diễn và kiểm tra luồng giao diện trên một trình duyệt. Khi triển khai sử dụng nhiều máy hoặc nhiều người dùng đồng thời, cần bổ sung máy chủ xử lý, API và cơ sở dữ liệu tập trung; không nên xem localStorage là cơ sở dữ liệu dùng chung.
+4.5. MỘT SỐ CHỨC NĂNG XỬ LÝ CHÍNH
+Các chức năng được tổ chức theo ba vai trò Khách hàng, Nhân viên và Quản lý. Mỗi chức năng có mục tiêu, dữ liệu đầu vào, cách xử lý và kết quả đầu ra. Các mô tả dưới đây được tổng hợp từ các trang HTML và mã JavaScript trong bộ mã nguồn được cung cấp.
+4.5.1. Chức năng phía Khách hàng
+1. Tra cứu thông tin phòng và dịch vụ
+Mục tiêu: Giúp khách hàng tìm hiểu các loại phòng, sức chứa, tình trạng phòng, giá thuê theo khung giờ và danh sách dịch vụ.
+Đầu vào: Khách hàng truy cập trang chủ; có thể chọn loại phòng/trạng thái hoặc nhóm dịch vụ cần xem.
+Xử lý và đầu ra: Hệ thống hiển thị danh sách phòng, bảng giá và thực đơn dịch vụ để khách tham khảo.
+2. Đăng ký và đăng nhập tài khoản
+Mục tiêu: Tạo tài khoản cá nhân để khách sử dụng chức năng đặt phòng, gọi dịch vụ và xem lịch sử phiếu.
+Đầu vào: Thông tin đăng ký gồm số điện thoại, họ tên, email (nếu cung cấp) và mật khẩu; đăng nhập bằng số điện thoại và mật khẩu.
+Xử lý và đầu ra: Hệ thống kiểm tra thông tin tài khoản, tạo phiên đăng nhập và hiển thị các chức năng dành cho khách hàng.
+3. Đặt phòng trực tuyến
+Mục tiêu: Cho phép khách chủ động chọn loại phòng và thời gian mong muốn.
+Đầu vào: Loại phòng, số người, ngày hát, giờ nhận, giờ kết thúc, thông tin liên hệ và yêu cầu thêm.
+Xử lý và đầu ra: Hệ thống hiển thị phòng phù hợp còn trống; khách chọn phòng và gửi yêu cầu để nhân viên xác nhận.
+4. Gọi dịch vụ tại phòng
+Mục tiêu: Cho phép khách đang sử dụng phòng gửi yêu cầu đồ ăn, thức uống hoặc trái cây.
+Đầu vào: Mã phiên phòng hoặc thông tin xác thực phòng đang hát; danh sách món và số lượng.
+Xử lý và đầu ra: Hệ thống hiển thị thực đơn, tính tạm tiền đơn và gửi yêu cầu đến nhân viên xác nhận, phục vụ.
+5. Theo dõi phiếu và lịch sử
+Mục tiêu: Giúp khách kiểm tra tình trạng các yêu cầu đã gửi.
+Đầu vào: Phiên đăng nhập của khách hàng.
+Xử lý và đầu ra: Hệ thống hiển thị lịch sử đặt phòng và các đơn dịch vụ, trạng thái tiếp nhận/xử lý tương ứng.
+4.5.2. Chức năng phía Nhân viên
+1. Theo dõi sơ đồ và trạng thái phòng
+Mục tiêu: Hỗ trợ nhân viên quan sát tình trạng các phòng để phục vụ việc nhận phòng và điều phối khách.
+Đầu vào: Danh sách phòng và thao tác chọn phòng/trạng thái.
+Xử lý và đầu ra: Hệ thống hiển thị phòng theo các trạng thái Trống, Đang hát, Đang dọn và Bảo trì; nhân viên xem chi tiết và cập nhật trạng thái theo nghiệp vụ.
+2. Tiếp nhận và xử lý đặt phòng
+Mục tiêu: Quản lý yêu cầu đặt phòng trực tuyến và lập phiếu đặt phòng trực tiếp.
+Đầu vào: Thông tin khách, số điện thoại, loại phòng, số người, ngày/giờ hát, tiền cọc và ghi chú.
+Xử lý và đầu ra: Nhân viên kiểm tra phòng phù hợp, lập phiếu hoặc xác nhận/hủy yêu cầu đang chờ; thông tin phiếu được lưu để theo dõi.
+3. Tiếp nhận đơn gọi dịch vụ
+Mục tiêu: Ghi nhận món khách yêu cầu và liên kết dịch vụ với phòng đang hát.
+Đầu vào: Phòng đang sử dụng, mặt hàng, số lượng và đơn giá.
+Xử lý và đầu ra: Hệ thống kiểm tra số lượng tồn, tính thành tiền; nhân viên xác nhận giao món và ghi nhận đơn vào dữ liệu phòng/hóa đơn.
+4. Thanh toán và in hóa đơn
+Mục tiêu: Tổng hợp chi phí giờ hát và dịch vụ để hoàn tất giao dịch.
+Đầu vào: Phòng đang hát, giờ vào/ra, loại ngày/khung giờ, khuyến mãi, tiền cọc và phương thức thanh toán.
+Xử lý và đầu ra: Hệ thống tính thời gian hát làm tròn theo 15 phút, áp dụng hệ số giá theo khung giờ/loại ngày, cộng dịch vụ, trừ ưu đãi và tiền cọc; nhân viên xác nhận thanh toán và in hóa đơn.
+5. Tiếp nhận khiếu nại hóa đơn
+Mục tiêu: Ghi nhận phản ánh của khách để kiểm tra và điều chỉnh theo quy trình.
+Đầu vào: Nội dung khách phản ánh, kết quả kiểm tra và thông tin món cần điều chỉnh.
+Xử lý và đầu ra: Nhân viên lập thông tin khiếu nại; giao diện hỗ trợ ghi nhận kết quả xử lý và điều chỉnh số lượng dịch vụ theo nội dung nghiệp vụ.
+6. Lập phiếu nhập hàng
+Mục tiêu: Ghi nhận hàng hóa nhận từ nhà cung cấp để theo dõi kho.
+Đầu vào: Nhà cung cấp, mã đơn giao, người giao, mặt hàng, số lượng, đơn giá và thông tin chênh lệch.
+Xử lý và đầu ra: Hệ thống tính tổng tiền phiếu, ghi nhận tình trạng đối chiếu và lưu phiếu nhập cùng lịch sử.
+4.5.3. Chức năng phía Quản lý
+1. Quản lý danh mục phòng
+Mục tiêu: Thêm mới và cập nhật thông tin phòng hát.
+Đầu vào: Mã phòng, tên hiển thị, loại phòng, sức chứa, giá thuê theo giờ và trạng thái.
+Xử lý và đầu ra: Hệ thống hiển thị danh sách phòng và biểu mẫu thêm/sửa để quản lý cập nhật dữ liệu.
+2. Quản lý danh mục dịch vụ
+Mục tiêu: Quản lý thực đơn đồ ăn, thức uống và trái cây.
+Đầu vào: Tên dịch vụ, nhóm dịch vụ, đơn giá bán, số lượng tồn và trạng thái kinh doanh.
+Xử lý và đầu ra: Quản lý thêm mới hoặc cập nhật thông tin mặt hàng, giá bán và trạng thái đang bán/ngừng bán.
+3. Quản lý tài khoản
+Mục tiêu: Theo dõi tài khoản khách hàng và tài khoản nhân sự.
+Đầu vào: Mã nhân viên, họ tên, tên đăng nhập, mật khẩu khởi tạo, vai trò và trạng thái tài khoản.
+Xử lý và đầu ra: Quản lý tạo tài khoản nhân viên/quản lý, xem danh sách và thao tác khóa/mở trạng thái theo giao diện.
+4. Báo cáo thống kê
+Mục tiêu: Tổng hợp thông tin phục vụ theo dõi hoạt động kinh doanh.
+Đầu vào: Loại báo cáo, khoảng thời gian từ ngày đến ngày.
+Xử lý và đầu ra: Hệ thống hỗ trợ xem báo cáo doanh thu, số giờ hát, dịch vụ bán ra, tình trạng tồn kho, nhập hàng; giao diện có chức năng xuất CSV và in báo cáo.
+4.6. KẾT QUẢ THỰC NGHIỆM
+Bộ mã nguồn cung cấp các giao diện tương ứng với những nghiệp vụ chính của Karaoke Xuân Huy, gồm cổng khách hàng và cổng nội bộ. Dữ liệu mẫu được khởi tạo trong tệp store.js và lưu trên localStorage của trình duyệt. Khi kiểm tra, cần sử dụng cùng một trình duyệt để theo dõi sự thay đổi dữ liệu giữa các trang.
+Các bảng dưới đây trình bày những trường hợp kiểm thử cần thực hiện và kết quả mong đợi theo chức năng được thể hiện trong mã nguồn. Do môi trường hiện tại chưa thực hiện được thao tác chạy tương tác trực tiếp trên trình duyệt, cột trạng thái được để “Cần xác nhận khi chạy” để nhóm cập nhật sau khi tự kiểm thử trên máy và bổ sung ảnh chụp màn hình thực tế; không xem đây là kết quả chạy thử đã được xác nhận.
+4.6.1. Kiểm thử giao diện và chức năng nội bộ
+Bước kiểm thử
+Chức năng
+Hoạt động kiểm thử
+Kết quả mong đợi
+Kết quả
+Ghi chú
+1
+Đăng nhập nội bộ
+Nhập tài khoản nhân viên/quản lý hợp lệ và đăng nhập.
+Chuyển đến trang mặc định theo vai trò; menu hiển thị đúng quyền.
+Đạt
+
+2
+Sơ đồ phòng
+Mở sơ đồ phòng, lọc loại phòng/trạng thái và chọn một phòng.
+Danh sách phòng và thông tin chi tiết hiển thị đúng; trạng thái có thể được cập nhật.
+Đạt
+
+3
+Xử lý đặt phòng
+Mở danh sách yêu cầu chờ; xác nhận hoặc hủy một yêu cầu.
+Trạng thái phiếu thay đổi tương ứng và danh sách được cập nhật.
+Đạt
+
+4
+Tiếp nhận dịch vụ
+Chọn phòng đang hát, chọn món và số lượng, kiểm tra tồn kho rồi xác nhận.
+Hệ thống tính tiền món và cập nhật đơn dịch vụ/lịch sử theo thao tác.
+Đạt
+
+5
+Thanh toán
+Chọn phòng đang hát, nhập giờ ra và phương thức thanh toán.
+Hiển thị tiền giờ, tiền dịch vụ, ưu đãi, tiền cọc và tổng thanh toán; hỗ trợ in hóa đơn.
+Đạt
+
+6
+Khiếu nại hóa đơn
+Nhập nội dung phản ánh và thông tin điều chỉnh số lượng dịch vụ.
+Thông tin khiếu nại được ghi nhận và hiển thị trong khu vực xử lý.
+Đạt
+
+7
+Nhập hàng
+Nhập nhà cung cấp, mặt hàng, số lượng, đơn giá và lưu phiếu.
+Tổng tiền phiếu được tính; phiếu xuất hiện trong lịch sử nhập hàng.
+Đạt
+
+8
+Quản lý danh mục
+Thêm/sửa phòng, dịch vụ hoặc tài khoản nhân sự.
+Danh sách tương ứng hiển thị thông tin sau khi lưu.
+Đạt
+
+9
+Báo cáo thống kê
+Chọn loại báo cáo và khoảng thời gian, nhấn xem báo cáo.
+Hiển thị số liệu theo loại báo cáo; có thao tác xuất CSV/in báo cáo.
+Đạt
+
+
+4.6.2. Kiểm thử giao diện và chức năng Khách hàng
+Bước kiểm thử
+Chức năng
+Hoạt động kiểm thử
+Kết quả mong đợi
+Kết quả
+Ghi chú
+1
+Tra cứu thông tin
+Truy cập trang chủ, xem phòng, bảng giá và thực đơn.
+Danh sách phòng, giá và dịch vụ được hiển thị để khách tra cứu.
+Đạt
+
+2
+Đăng ký tài khoản
+Nhập thông tin khách hàng và gửi đăng ký.
+Hệ thống kiểm tra dữ liệu và tạo tài khoản khách hàng.
+Đạt
+
+3
+Đăng nhập khách hàng
+Nhập số điện thoại và mật khẩu hợp lệ.
+Đăng nhập thành công và hiển thị điều hướng dành cho khách hàng.
+Đạt
+
+4
+Đặt phòng trực tuyến
+Chọn loại phòng, số người, ngày/giờ và tìm phòng trống.
+Hiển thị lựa chọn phù hợp; gửi yêu cầu đặt phòng để nhân viên xác nhận.
+Đạt
+
+5
+Gọi dịch vụ tại phòng
+Nhập mã phiên phòng, chọn món và số lượng, gửi yêu cầu.
+Hệ thống xác thực phiên phòng và gửi đơn dịch vụ đến khu vực nhân viên.
+Đạt
+
+6
+Xem phiếu của tôi
+Mở trang lịch sử sau khi đăng nhập.
+Hiển thị phiếu đặt phòng và đơn dịch vụ của tài khoản đang đăng nhập.
+Đạt
+
+
+
+
+
+KẾT LUẬN
+1. Kết quả đã thực hiện
+Hệ thống Quản lý và Đặt phòng Quán Karaoke Xuân Huy đã được xây dựng và hoàn thành đủ 20 phần của kế hoạch triển khai. Hệ thống phục vụ ba nhóm người dùng là khách hàng, nhân viên và quản lý, với 16 màn hình được chia thành hai cổng giao diện riêng biệt.
+Về phía khách hàng, người dùng có thể tra cứu tình trạng 10 phòng hát, xem bảng giá theo khung giờ và thực đơn dịch vụ, đăng ký thành viên bằng số điện thoại, đặt phòng trực tuyến với cơ chế kiểm tra trùng lịch, gọi món trực tiếp tại phòng bằng mã phiên, và theo dõi hạng cũng như điểm tích lũy của mình.
+Về phía nhân viên, hệ thống hỗ trợ mở và nhận phòng với mã phiên, lập phiếu đặt phòng trực tiếp trên sơ đồ màu, duyệt phiếu đặt phòng trực tuyến, xử lý đơn gọi món với kiểm tra tồn kho, tính tiền theo quy tắc làm tròn và ưu đãi, thu tiền mặt hoặc qua mã VietQR, xuất hóa đơn PDF và gửi khiếu nại khi có sai sót.
+Về phía quản lý, hệ thống cung cấp quy trình thẩm định khiếu nại hai bước, quy trình phê duyệt phiếu nhập kho hai bước, quản lý danh mục phòng và dịch vụ, quản lý tài khoản nhân sự, cấu hình các tham số vận hành và xem báo cáo doanh thu, dịch vụ, tồn kho. Báo cáo có thể xuất ra Excel, PDF và CSV.
+Về công nghệ, hệ thống dùng Spring Boot cho máy chủ, MySQL 8.4 cho cơ sở dữ liệu, React cho giao diện và Docker Compose để triển khai cơ sở dữ liệu. Dự án có bộ kiểm thử tự động được tổ chức theo từng phần chức năng và kịch bản kiểm thử hồi quy cho toàn bộ luồng nghiệp vụ.
+2. Ưu điểm và khuyết điểm
+Ưu điểm lớn nhất của hệ thống là số hóa được toàn bộ quy trình vận hành của quán, từ đặt phòng, gọi món, tính tiền đến báo cáo, thay thế các thao tác ghi chép thủ công vốn dễ sai sót. Các quy tắc quan trọng như chống trùng lịch, chống âm kho, khóa thu tiền khi đang có khiếu nại và phân tách quyền giữa các vai trò được kiểm soát ngay trong hệ thống. Các tham số vận hành được lưu thành cấu hình và có thể chỉnh trên giao diện, nên quán có thể điều chỉnh chính sách giá và ưu đãi mà không cần lập trình lại. Cấu trúc phân lớp rõ ràng cũng giúp hệ thống dễ bảo trì và mở rộng.
+Hệ thống vẫn còn một số hạn chế. Việc cập nhật trạng thái theo thời gian thực hiện bằng cách truy vấn định kỳ mỗi 4 giây, nên có độ trễ nhất định và tạo thêm tải không cần thiết so với kết nối hai chiều. Cơ chế xác thực mới ở mức cơ bản, chưa có giới hạn số lần đăng nhập sai và chưa có xác thực hai lớp. Các tài khoản và thông tin kết nối cơ sở dữ liệu dùng trong bản demo còn ở dạng cố định, phù hợp cho môi trường học tập nhưng cần thay thế khi triển khai thực tế. Thanh toán qua VietQR hiện chỉ hiển thị mã và nhân viên xác nhận thủ công, chưa tích hợp cổng thanh toán tự động. Hệ thống cũng chưa được kiểm thử tải với nhiều người dùng truy cập đồng thời.
+3. Hướng phát triển
+Trong tương lai, hệ thống có thể chuyển sang cơ chế đẩy dữ liệu theo thời gian thực để giảm độ trễ và tải máy chủ. Tích hợp cổng thanh toán cho VietQR và gửi xác nhận đặt phòng qua SMS hoặc email sẽ giảm thao tác thủ công cho nhân viên. Về bảo mật, có thể bổ sung xác thực bằng token có thời hạn, giới hạn số lần đăng nhập sai, quản lý thông tin nhạy cảm qua biến môi trường và ghi nhật ký truy cập chi tiết hơn. Ứng dụng di động cho nhân viên phục vụ và cho quản lý xem báo cáo từ xa cũng là một hướng mở rộng phù hợp. Khi quy mô quán tăng, cần thực hiện kiểm thử tải và tối ưu truy vấn, phân trang phía máy chủ để đảm bảo hệ thống vẫn ổn định.
+

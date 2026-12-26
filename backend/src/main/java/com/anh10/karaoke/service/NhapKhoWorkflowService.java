@@ -69,7 +69,10 @@ public class NhapKhoWorkflowService {
         pn.setMaPhieuNhap(maPhieu);
         pn.setNgayLap(LocalDateTime.now());
         pn.setNhaCungCapTen(req.getNhaCungCap().trim());
-        pn.setMaDonGiaoHang(req.getMaDonGiaoHang().trim());
+        String maDonGiao = (req.getMaDonGiaoHang() == null || req.getMaDonGiaoHang().isBlank())
+                ? "DG-" + LocalDateTime.now().toLocalDate().toString().replace("-", "") + "-" + maPhieu.replace("NH-", "")
+                : req.getMaDonGiaoHang().trim();
+        pn.setMaDonGiaoHang(maDonGiao);
         pn.setNguoiGiao(req.getNguoiGiao() != null ? req.getNguoiGiao().trim() : null);
         pn.setDoiChieu(req.getDoiChieu() != null && !req.getDoiChieu().isBlank() ? req.getDoiChieu().trim() : "Khớp");
         pn.setTrangThai(tuChoiTaiKho ? TU_CHOI_NHAN : CHO_DUYET);

@@ -370,6 +370,14 @@ export default function StaffBookingPage() {
       setFormAlert({ type: 'danger', text: 'Khung giờ đặt phòng chưa hợp lệ.' })
       return
     }
+    const startDt = new Date(`${tieuChi.ngayHat}T${tieuChi.gioBatDau}:00`)
+    if (startDt.getTime() < Date.now() - 5 * 60 * 1000) {
+      setFormAlert({
+        type: 'danger',
+        text: 'Không thể đặt phòng trong quá khứ. Vui lòng chọn ngày và giờ bắt đầu từ hiện tại trở đi.',
+      })
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -433,7 +441,7 @@ export default function StaffBookingPage() {
   async function handleNhanPhong(phieu) {
     if (!phieu?.maPhong) return
     setScheduleAlert(null)
-    const window = khoangNhanPhong(phieu.ngayHat, phieu.gioBatDau, phieu.gioKetThuc)
+    const win = khoangNhanPhong(phieu.ngayHat, phieu.gioBatDau, phieu.gioKetThuc)
     const bayGio = new Date()
     bayGio.setSeconds(0, 0)
     const newOrderLink = (
@@ -451,24 +459,24 @@ export default function StaffBookingPage() {
         Tạo đơn mới
       </Link>
     )
-    if (window && bayGio < window.somNhat) {
+    if (win && bayGio < win.somNhat) {
       setScheduleAlert({
         type: 'danger',
         text: (
           <>
-            Chỉ được nhận phòng sớm tối đa 60 phút (từ {fmtNgayGio(window.somNhat)}). Nếu khách muốn bắt đầu sớm hơn, hãy tạo đơn mới.
+            Chỉ được nhận phòng sớm tối đa 60 phút (từ {fmtNgayGio(win.somNhat)}). Nếu khách muốn bắt đầu sớm hơn, hãy tạo đơn mới.
             {newOrderLink}
           </>
         ),
       })
       return
     }
-    if (window && bayGio > window.muonNhat) {
+    if (win && bayGio > win.muonNhat) {
       setScheduleAlert({
         type: 'danger',
         text: (
           <>
-            Đã quá giờ nhận phòng của phiếu (kết thúc {fmtNgayGio(window.muonNhat)}). Vui lòng tạo đơn mới.
+            Đã quá giờ nhận phòng của phiếu (kết thúc {fmtNgayGio(win.muonNhat)}). Vui lòng tạo đơn mới.
             {newOrderLink}
           </>
         ),
@@ -476,7 +484,7 @@ export default function StaffBookingPage() {
       return
     }
     const batDauHen = ngayGio(phieu.ngayHat, phieu.gioBatDau)
-    if (window && batDauHen && bayGio < batDauHen) {
+    if (win && batDauHen && bayGio < batDauHen) {
       const phutSom = Math.round((batDauHen.getTime() - bayGio.getTime()) / 60000)
       const ok = window.confirm(
         `Phiếu ${phieu.maPhieuDat} hẹn ${fmtGio(phieu.gioBatDau)} - ${fmtGio(phieu.gioKetThuc)} ngày ${phieu.ngayHat}. Nhận phòng sớm ${phutSom} phút (trong mức cho phép 60 phút). Tiếp tục?`,
@@ -593,6 +601,7 @@ export default function StaffBookingPage() {
                 <label>Ngày hát <span className="req">*</span></label>
                 <input
                   type="date"
+                  min={todayStr()}
                   value={tieuChi.ngayHat}
                   onChange={(e) => updateTieuChi('ngayHat', e.target.value)}
                 />

@@ -26,6 +26,21 @@ function fmtGio(t) {
   return t ? String(t).slice(0, 5) : '--:--'
 }
 
+function soPhutQuaGio(phien) {
+  if (!phien?.gioRaDuKien) return 0
+  const [eh, em] = String(phien.gioRaDuKien).slice(0, 5).split(':').map(Number)
+  if (Number.isNaN(eh) || Number.isNaN(em)) return 0
+  const baseDate = phien.ngayVao || new Date().toISOString().slice(0, 10)
+  const end = new Date(`${baseDate}T${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}:00`)
+  if (phien.gioVao) {
+    const [sh, sm] = String(phien.gioVao).slice(0, 5).split(':').map(Number)
+    if (!Number.isNaN(sh) && !Number.isNaN(sm) && (eh * 60 + em) <= (sh * 60 + sm)) {
+      end.setDate(end.getDate() + 1)
+    }
+  }
+  return Math.floor((Date.now() - end.getTime()) / 60000)
+}
+
 function nowHhMm() {
   const d = new Date()
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
@@ -466,7 +481,12 @@ export default function RoomMapPage() {
                     marginBottom: 16,
                   }}
                 >
-                  <div style={{ fontWeight: 700, color: '#fff', marginBottom: 8 }}>Phiên hát hiện tại</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
+                    <div style={{ fontWeight: 700, color: '#fff' }}>Phiên hát hiện tại</div>
+                    {soPhutQuaGio(activeRoom.phienHienTai) >= 30 && (
+                      <span className="badge badge-danger">Quá giờ +{soPhutQuaGio(activeRoom.phienHienTai)}p</span>
+                    )}
+                  </div>
                   <div className="detail-kv">
                     <span className="text-muted">Mã phiên phòng</span>
                     <code>{activeRoom.phienHienTai.maPhienCode}</code>

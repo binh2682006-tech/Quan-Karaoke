@@ -24,6 +24,7 @@ export const quanLyApi = {
   getRooms: (q = '') => axiosClient.get('/quan-ly/phong', { params: { q } }).then((r) => r.data),
   createRoom: (payload) => axiosClient.post('/quan-ly/phong', payload).then((r) => r.data),
   updateRoom: (maPhong, payload) => axiosClient.put(`/quan-ly/phong/${maPhong}`, payload).then((r) => r.data),
+  deleteRoom: (maPhong) => axiosClient.delete(`/quan-ly/phong/${maPhong}`).then((r) => r.data),
   getRoomTypes: () => axiosClient.get('/danh-muc/loai-phong').then((r) => r.data),
 
   getServices: (nhom = '') => axiosClient.get('/quan-ly/dich-vu', { params: { nhom } }).then((r) => r.data),
@@ -31,6 +32,7 @@ export const quanLyApi = {
   updateService: (maDV, payload) => axiosClient.put(`/quan-ly/dich-vu/${maDV}`, payload).then((r) => r.data),
   toggleServiceStatus: (maDV, trangThai) =>
     axiosClient.patch(`/quan-ly/dich-vu/${maDV}/trang-thai`, { trangThai }).then((r) => r.data),
+  deleteService: (maDV) => axiosClient.delete(`/quan-ly/dich-vu/${maDV}`).then((r) => r.data),
   getServiceGroups: () => axiosClient.get('/danh-muc/nhom-dich-vu').then((r) => r.data),
 
   getAccounts: (role = '') => axiosClient.get('/quan-ly/tai-khoan', { params: { role } }).then((r) => r.data),

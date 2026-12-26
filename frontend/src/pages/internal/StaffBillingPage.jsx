@@ -25,6 +25,21 @@ function toTimeInput(value, fallback) {
   return String(value).slice(0, 5)
 }
 
+function soPhutQuaGio(room) {
+  if (!room?.gioRaDuKien) return 0
+  const [eh, em] = String(room.gioRaDuKien).slice(0, 5).split(':').map(Number)
+  if (Number.isNaN(eh) || Number.isNaN(em)) return 0
+  const baseDate = room.ngayHatDat || room.ngayVao || new Date().toISOString().slice(0, 10)
+  const end = new Date(`${baseDate}T${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}:00`)
+  if (room.gioVao) {
+    const [sh, sm] = String(room.gioVao).slice(0, 5).split(':').map(Number)
+    if (!Number.isNaN(sh) && !Number.isNaN(sm) && (eh * 60 + em) <= (sh * 60 + sm)) {
+      end.setDate(end.getDate() + 1)
+    }
+  }
+  return Math.floor((Date.now() - end.getTime()) / 60000)
+}
+
 function todayCompact() {
   const d = new Date()
   const mm = String(d.getMonth() + 1).padStart(2, '0')
@@ -368,13 +383,25 @@ export default function StaffBillingPage() {
                     Chọn phòng đang hát cần thanh toán <span className="req">*</span>
                   </label>
                   <select value={selectedRoom} onChange={(e) => handleSelectRoom(e.target.value)}>
-                    {phongDangHat.map((r) => (
-                      <option key={r.maPhienCode || r.maPhong} value={r.maPhong}>
-                        {r.maPhong} — {r.tenPhong} ({r.tenKhach || 'Khách vãng lai'})
-                        {r.coKhieuNaiChoXuLy ? ' [Chờ Quản lý duyệt KN]' : ''}
-                      </option>
-                    ))}
+                    {phongDangHat.map((r) => {
+                      const qua = soPhutQuaGio(r)
+                      return (
+                        <option key={r.maPhienCode || r.maPhong} value={r.maPhong}>
+                          {r.maPhong} — {r.tenPhong} ({r.tenKhach || 'Khách vãng lai'})
+                          {qua >= 30 ? ` [Quá giờ +${qua}p]` : ''}
+                          {r.coKhieuNaiChoXuLy ? ' [Chờ Quản lý duyệt KN]' : ''}
+                        </option>
+                      )
+                    })}
                   </select>
+                  {activeRoom && soPhutQuaGio(activeRoom) >= 30 && (
+                    <div className="alert alert-danger" style={{ marginTop: 10, marginBottom: 0 }}>
+                      <div>
+                        Phòng <strong>{activeRoom.maPhong}</strong> đã quá giờ kết thúc dự kiến{' '}
+                        <strong>+{soPhutQuaGio(activeRoom)} phút</strong>. Vui lòng kiểm tra và thu tiền thanh toán.
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label>Giờ vào (hệ thống ghi nhận)</label>
